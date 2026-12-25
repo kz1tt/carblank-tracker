@@ -167,9 +167,9 @@ function defaultDb() {
             { name: 'Передняя часть и оптика.jpg', folder: 'Порт Пусан', size: 1980000, url: '/assets/demo-bmw-m4.webp' }
           ],
           docs: [
-            { name: 'Инвойс и договор выкупа CB-4821.pdf', folder: 'Документы', size: 1420000, ext: 'PDF', summary: 'Договор поставки и инвойс дилера в Сеуле. Статус: оплачено 100%.' },
-            { name: 'Коносамент (Bill of Lading).pdf', folder: 'Документы', size: 890000, ext: 'PDF', summary: 'Морской фрахт Пусан → Владивосток. Судно прибыло 16 декабря.' },
-            { name: 'Таможенная декларация и ЭПТС.pdf', folder: 'Таможня и ЭПТС', size: 2150000, ext: 'PDF', summary: 'ТПО, списание утилизационного сбора и СБКТС по VIN WBS31AZ090CK84219.' }
+            { name: 'Инвойс и договор.pdf', folder: 'Документы сделки', size: 0, ext: 'PDF' },
+            { name: 'Коносамент.pdf', folder: 'Фрахт и порт', size: 0, ext: 'PDF' },
+            { name: 'Декларация и ЭПТС.pdf', folder: 'Таможня', size: 0, ext: 'PDF' }
           ]
         },
         views: 14,
@@ -210,8 +210,8 @@ function defaultDb() {
             { name: 'Приёмка в Германии.jpg', folder: 'Осмотр', size: 2850000, url: '/assets/demo-bmw-m5.webp' }
           ],
           docs: [
-            { name: 'Экспортная декларация EX-1.pdf', folder: 'Документы', size: 1120000, ext: 'PDF', summary: 'Экспортное оформление на территории ЕС, проверка НДС.' },
-            { name: 'СБКТС протокол.pdf', folder: 'Таможня и ЭПТС', size: 960000, ext: 'PDF', summary: 'Свидетельство о безопасности конструкции транспортного средства.' }
+            { name: 'Экспортная EX-1.pdf', folder: 'Документы сделки', size: 0, ext: 'PDF' },
+            { name: 'СБКТС и ЭПТС.pdf', folder: 'Таможня', size: 0, ext: 'PDF' }
           ]
         },
         views: 9,
@@ -252,8 +252,8 @@ function defaultDb() {
             { name: 'Аукционное фото BDS.jpg', folder: 'Япония', size: 1320000, url: '/assets/demo-bmw-m5.webp' }
           ],
           docs: [
-            { name: 'Аукционный лист BDS (оценка 5).pdf', folder: 'Документы', size: 740000, ext: 'PDF', summary: 'Оригинал аукционного листа BDS, общая оценка 5, пробег подтверждён.' },
-            { name: 'Выписка ЭПТС.pdf', folder: 'Документы', size: 520000, ext: 'PDF', summary: 'Действующий электронный ПТС, готов к постановке на учёт в ГИБДД.' }
+            { name: 'Аукционный лист BDS.pdf', folder: 'Аукцион', size: 0, ext: 'PDF' },
+            { name: 'Выписка ЭПТС.pdf', folder: 'Таможня', size: 0, ext: 'PDF' }
           ]
         },
         views: 21,
@@ -794,9 +794,11 @@ app.get('/api/public/orders/:code', async (req, res) => {
         downloadUrl: p.url
       })),
       videos: [],
-      docs: (order.demoFiles?.docs || []).map((d, idx) => ({
-        ...d,
-        downloadUrl: `/api/public/orders/${encodeURIComponent(order.code)}/demo-doc/${idx}`
+      docs: (order.demoFiles?.docs || []).map((d) => ({
+        name: d.name,
+        folder: d.folder,
+        ext: d.ext || 'PDF',
+        size: 0
       })),
       syncedAt: order.updatedAt
     },

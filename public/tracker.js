@@ -112,8 +112,8 @@
       filesSub.textContent = `Папка «${files.folderTitle}» — подгружается напрямую с Яндекс.Диска`;
     } else {
       ydBadge.className = 'yd-source-badge yd-source-demo';
-      ydBadge.textContent = `Демо-материалы · ${files.totalCount} файлов`;
-      filesSub.textContent = 'Вставьте реальную ссылку на папку Яндекс.Диска в панели менеджера — фото и PDF загрузятся автоматически';
+      ydBadge.textContent = 'Пример структуры';
+      filesSub.textContent = 'После привязки папки Яндекс.Диска здесь откроются реальные фото и PDF';
     }
 
     const directWrap = document.getElementById('ydDirectWrap');
@@ -216,7 +216,7 @@
                 <a class="btn btn-soft btn-xs" href="${escapeHtml(openHref)}" target="_blank" rel="noopener">Открыть</a>
                 ${d.downloadUrl && d.viewUrl ? `<a class="btn btn-ghost btn-xs" href="${escapeHtml(d.downloadUrl)}">Скачать</a>` : ''}
               </div>`
-            : `<span class="mini-pill">Демо</span>`}
+            : `<span class="mini-pill">С Яндекс.Диска</span>`}
         </div>
       `;
       }).join('');
