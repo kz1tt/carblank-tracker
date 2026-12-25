@@ -2065,3 +2065,222 @@ img { display: block; max-width: 100%; }
   .lb-title { display: none; }
   .lb-top { padding: 0 12px 6px; }
 }
+
+
+/* ==========================================================================
+   SMOKED OBSIDIAN FLOATING DOCK & MEDIA TABS (LOCAL PREVIEW — NO CHALKY BORDERS)
+   ========================================================================== */
+.btn-glass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: rgba(20, 23, 31, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #f3f5fa;
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.55);
+}
+.btn-glass:hover {
+  background: rgba(28, 32, 43, 0.95);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+/* Clean Smoked Segmented Media Switcher (Фото / Видео / Документы) */
+.media-seg-bar {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: #0c0e14;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.media-seg-btn {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(226, 232, 240, 0.56);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.media-seg-btn[hidden] { display: none; }
+
+.media-seg-btn.is-active {
+  color: #ffffff;
+  background: #1a1e28;
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.media-seg-cnt {
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.media-seg-btn.is-active .media-seg-cnt {
+  background: #ff620a;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   FLOATING SMOKED OBSIDIAN BOTTOM DOCK (Stealth Dark Pill — No Loud White Rim)
+   ========================================================================== */
+.lg-dock {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  body {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .lg-dock {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    max-width: 364px;
+    margin: 0 auto;
+    z-index: 60;
+    padding: 6px 8px;
+    border-radius: 999px;
+    background: rgba(13, 15, 21, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.085);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.09),
+      0 20px 44px -6px rgba(0, 0, 0, 0.88),
+      0 4px 14px rgba(0, 0, 0, 0.55);
+  }
+
+  .lg-dock-item {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 2px;
+    border: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.48);
+    cursor: pointer;
+    border-radius: 999px;
+    transition: color 0.18s ease, transform 0.14s ease;
+  }
+  .lg-dock-item:active { transform: scale(0.93); }
+
+  .lg-dock-lens {
+    position: relative;
+    width: 48px;
+    height: 34px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .lg-dock-item.is-active {
+    color: #ffffff;
+  }
+  .lg-dock-item.is-active .lg-dock-lens {
+    background: rgba(255, 98, 10, 0.18);
+    border-color: rgba(255, 98, 10, 0.32);
+    color: #ff853d;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  }
+
+  .lg-dock-lbl {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  .lg-dock-badge {
+    position: absolute;
+    top: 1px;
+    right: 3px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 99px;
+    background: #ff620a;
+    color: #ffffff;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .toast {
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    left: 50%;
+    right: auto;
+    transform: translate(-50%, 10px);
+  }
+  .toast.is-show { transform: translate(-50%, 0); }
+}
+
+/* Smoked Obsidian 1-Tap Support Sheet */
+.lg-sheet-bg {
+  align-items: flex-end !important;
+  padding: 12px !important;
+}
+
+.lg-support-sheet {
+  width: 100%;
+  max-width: 420px;
+  border-radius: 24px;
+  padding: 10px 20px calc(22px + env(safe-area-inset-bottom));
+  background: rgba(15, 17, 23, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 24px 60px rgba(0, 0, 0, 0.88);
+  animation: cardRise 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.lg-sheet-grab {
+  width: 38px;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.22);
+  margin: 0 auto 14px;
+}
+
+.lg-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.lg-sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}

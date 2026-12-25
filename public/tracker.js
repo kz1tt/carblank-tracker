@@ -35,6 +35,7 @@
   let state = {
     data: null,
     activeFolder: 'ALL',
+    activeMediaTab: 'photos',
     visiblePhotos: [],
     visibleVideos: [],
     heroPhotos: [],
@@ -174,13 +175,38 @@
     state.visiblePhotos = photos;
     state.visibleVideos = videos;
 
+    // Update Liquid Glass Segmented Media Bar counts & visibility
+    const segCntPhotos = document.getElementById('segCntPhotos');
+    const segCntVideos = document.getElementById('segCntVideos');
+    const segCntDocs = document.getElementById('segCntDocs');
+    if (segCntPhotos) segCntPhotos.textContent = String(photos.length);
+    if (segCntVideos) segCntVideos.textContent = String(videos.length);
+    if (segCntDocs) segCntDocs.textContent = String(docs.length);
+
+    const dockVideoBadge = document.getElementById('dockVideoBadge');
+    if (dockVideoBadge) {
+      dockVideoBadge.textContent = String(videos.length);
+      dockVideoBadge.hidden = videos.length === 0;
+    }
+
+    // Ensure active tab has content when switching folders
+    if (state.activeMediaTab === 'photos' && !photos.length && videos.length) state.activeMediaTab = 'videos';
+    if (state.activeMediaTab === 'videos' && !videos.length && photos.length) state.activeMediaTab = 'photos';
+
+    document.querySelectorAll('#mediaSegBar [data-media-tab]').forEach((btn) => {
+      const tab = btn.dataset.mediaTab;
+      btn.classList.toggle('is-active', tab === state.activeMediaTab);
+      if (tab === 'videos') btn.hidden = videos.length === 0;
+      if (tab === 'docs') btn.hidden = docs.length === 0 && (photos.length > 0 || videos.length > 0);
+    });
+
     // Photos grid (show clean 6-tile preview on load when many photos; lightbox always navigates all!)
     const photosWrap = document.getElementById('photosWrap');
     const photoGrid = document.getElementById('photoGrid');
     const photosHeading = document.getElementById('photosHeading');
     const photosExpandBtn = document.getElementById('photosExpandBtn');
     const PREVIEW_LIMIT = 6;
-    if (photos.length) {
+    if (photos.length && state.activeMediaTab === 'photos') {
       photosWrap.hidden = false;
       photosHeading.textContent = `Фотографии (${photos.length})`;
       const shown = state.photosExpanded || photos.length <= PREVIEW_LIMIT ? photos : photos.slice(0, PREVIEW_LIMIT);
@@ -216,7 +242,7 @@
     const videosWrap = document.getElementById('videosWrap');
     const videoList = document.getElementById('videoList');
     const videosHeading = document.getElementById('videosHeading');
-    if (videos.length) {
+    if (videos.length && state.activeMediaTab === 'videos') {
       videosWrap.hidden = false;
       if (videosHeading) videosHeading.textContent = `Видеоосмотры (${videos.length})`;
       videoList.innerHTML = videos.map((v, idx) => `
@@ -245,7 +271,7 @@
     const docsWrap = document.getElementById('docsWrap');
     const docList = document.getElementById('docList');
     const docsHeading = document.getElementById('docsHeading');
-    if (docs.length) {
+    if (docs.length && state.activeMediaTab === 'docs') {
       docsWrap.hidden = false;
       docsHeading.textContent = `Документы (${docs.length})`;
       docList.innerHTML = docs.map((d) => {
@@ -268,7 +294,7 @@
         </div>
       `;
       }).join('');
-    } else if (!photos.length && !videos.length) {
+    } else if (!photos.length && !videos.length && !docs.length) {
       docsWrap.hidden = false;
       docsHeading.textContent = 'Файлы';
       docList.innerHTML = `<div class="empty-box">В этой папке пока нет загруженных фото или документов.</div>`;
@@ -424,14 +450,26 @@
       });
     });
 
-    // Contacts
+    // Contacts (desktop card + 1-tap Liquid Glass Support Sheet)
     const prefill = encodeURIComponent(`Здравствуйте! Вопрос по заказу #${order.code} (${order.title})`);
     document.getElementById('brandSiteLink').href = brand.siteUrl || 'https://car-blank.ru/';
-    document.getElementById('tgContactBtn').href = `${brand.managerTg}?text=${prefill}`;
-    document.getElementById('waContactBtn').href = `${brand.managerWa}?text=${prefill}`;
+    const tgHref = `${brand.managerTg}?text=${prefill}`;
+    const waHref = `${brand.managerWa}?text=${prefill}`;
+    const telHref = `tel:${brand.managerPhoneRaw || brand.managerPhone}`;
+    document.getElementById('tgContactBtn').href = tgHref;
+    document.getElementById('waContactBtn').href = waHref;
     const phoneBtn = document.getElementById('phoneContactBtn');
     phoneBtn.textContent = brand.managerPhone;
-    phoneBtn.href = `tel:${brand.managerPhoneRaw || brand.managerPhone}`;
+    phoneBtn.href = telHref;
+
+    const sheetCode = document.getElementById('sheetOrderCode');
+    if (sheetCode) sheetCode.textContent = `#${order.code}`;
+    const sheetTg = document.getElementById('sheetTgBtn');
+    const sheetWa = document.getElementById('sheetWaBtn');
+    const sheetPhone = document.getElementById('sheetPhoneBtn');
+    if (sheetTg) sheetTg.href = tgHref;
+    if (sheetWa) sheetWa.href = waHref;
+    if (sheetPhone) { sheetPhone.textContent = brand.managerPhone; sheetPhone.href = telHref; }
 
     renderFiles();
   }
@@ -964,6 +1002,55 @@
   document.getElementById('refreshYdBtn').addEventListener('click', () => {
     showToast('Обновляем папку…');
     fetchTracker(true);
+  });
+
+  // Segmented Media Switcher (Photos / Videos / Docs)
+  document.querySelectorAll('#mediaSegBar [data-media-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.activeMediaTab = btn.dataset.mediaTab;
+      renderFiles();
+    });
+  });
+
+  // Liquid Glass Support Sheet & Floating Bottom Dock
+  const supportSheet = document.getElementById('supportSheet');
+  function openSupportSheet() {
+    if (!supportSheet) return;
+    supportSheet.hidden = false;
+    supportSheet.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeSupportSheet() {
+    if (!supportSheet) return;
+    supportSheet.hidden = true;
+    supportSheet.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+  document.getElementById('closeSupportBtn')?.addEventListener('click', closeSupportSheet);
+  supportSheet?.addEventListener('click', (e) => { if (e.target === supportSheet) closeSupportSheet(); });
+
+  const dockBtns = document.querySelectorAll('#cbGlassDock [data-dock]');
+  function setDockActive(key) {
+    dockBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.dock === key));
+  }
+  dockBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.dock;
+      if (target === 'support') {
+        openSupportSheet();
+        return;
+      }
+      setDockActive(target);
+      if (target === 'hero') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (target === 'videos') {
+        state.activeMediaTab = state.visibleVideos.length ? 'videos' : 'photos';
+        renderFiles();
+        document.getElementById('mediaSegBar')?.closest('section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (target === 'timeline') {
+        document.getElementById('timelineList')?.closest('section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
   });
 
   function escapeHtml(str) {

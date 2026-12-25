@@ -154,19 +154,35 @@
             <div class="err-banner" id="ydErrorBox" hidden></div>
             <div class="folder-tabs" id="folderTabs" hidden></div>
 
+            <!-- Liquid Glass Segmented Media Switcher (instant access to Photos / Videos / Docs without scrolling!) -->
+            <div class="media-seg-bar" id="mediaSegBar" role="tablist" aria-label="Раздел материалов">
+              <button type="button" class="media-seg-btn is-active" data-media-tab="photos" role="tab">
+                <span>Фото</span>
+                <span class="media-seg-cnt" id="segCntPhotos">0</span>
+              </button>
+              <button type="button" class="media-seg-btn" data-media-tab="videos" role="tab">
+                <span>Видео</span>
+                <span class="media-seg-cnt" id="segCntVideos">0</span>
+              </button>
+              <button type="button" class="media-seg-btn" data-media-tab="docs" role="tab">
+                <span>Документы</span>
+                <span class="media-seg-cnt" id="segCntDocs">0</span>
+              </button>
+            </div>
+
             <div id="photosWrap">
-              <div class="media-subhead" id="photosHeading">Фотографии</div>
+              <div class="media-subhead" id="photosHeading" hidden>Фотографии</div>
               <div class="photo-grid" id="photoGrid"></div>
-              <button class="btn btn-ghost btn-full btn-sm" type="button" id="photosExpandBtn" hidden style="margin-top:10px;"></button>
+              <button class="btn btn-glass btn-full btn-sm" type="button" id="photosExpandBtn" hidden style="margin-top:12px;"></button>
             </div>
 
             <div id="videosWrap" hidden>
-              <div class="media-subhead" id="videosHeading">Видеоосмотры</div>
+              <div class="media-subhead" id="videosHeading" hidden>Видеоосмотры</div>
               <div class="video-grid" id="videoList"></div>
             </div>
 
-            <div id="docsWrap">
-              <div class="media-subhead" id="docsHeading">Документы</div>
+            <div id="docsWrap" hidden>
+              <div class="media-subhead" id="docsHeading" hidden>Документы</div>
               <div class="doc-list" id="docList"></div>
             </div>
 
@@ -299,6 +315,56 @@
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <button class="btn btn-primary btn-sm" type="button" id="passCopyLinkBtn">Скопировать ссылку</button>
         <button class="btn btn-ghost btn-sm" type="button" id="passShareBtn">Поделиться</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIQUID GLASS FLOATING BOTTOM DOCK (Mobile quick access: Auto / Video / Timeline / Support) -->
+  <nav class="lg-dock" id="cbGlassDock" aria-label="Быстрая навигация">
+    <button type="button" class="lg-dock-item is-active" data-dock="hero">
+      <span class="lg-dock-lens">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 12l2-5h8l2 5M4 12h16v5H4z"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>
+      </span>
+      <span class="lg-dock-lbl">Авто</span>
+    </button>
+    <button type="button" class="lg-dock-item" data-dock="videos">
+      <span class="lg-dock-lens">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        <span class="lg-dock-badge" id="dockVideoBadge" hidden>0</span>
+      </span>
+      <span class="lg-dock-lbl">Видео</span>
+    </button>
+    <button type="button" class="lg-dock-item" data-dock="timeline">
+      <span class="lg-dock-lens">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="12" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8.5 7.2 15.5 10.8M15.5 13.2 8.5 16.8"/></svg>
+      </span>
+      <span class="lg-dock-lbl">Этапы</span>
+    </button>
+    <button type="button" class="lg-dock-item" data-dock="support">
+      <span class="lg-dock-lens">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </span>
+      <span class="lg-dock-lbl">Связь</span>
+    </button>
+  </nav>
+
+  <!-- LIQUID GLASS 1-TAP SUPPORT SHEET -->
+  <div class="modal-bg lg-sheet-bg" id="supportSheet" hidden aria-hidden="true">
+    <div class="lg-support-sheet" role="dialog" aria-modal="true" aria-label="Связь с менеджером CarBlank">
+      <div class="lg-sheet-grab"></div>
+      <div class="lg-sheet-head">
+        <div>
+          <div style="font-size:17px;font-weight:800;color:#fff;">Связь с менеджером</div>
+          <div style="font-size:12px;color:var(--dim);margin-top:2px;">CarBlank · Заказ <span id="sheetOrderCode">#CB-4821</span></div>
+        </div>
+        <button type="button" class="lb-icon-btn" id="closeSupportBtn" aria-label="Закрыть">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="lg-sheet-actions">
+        <a class="btn btn-primary btn-full" id="sheetTgBtn" href="https://t.me/CarBlank_SPB" target="_blank" rel="noopener">Написать в Telegram</a>
+        <a class="btn btn-glass btn-full" id="sheetWaBtn" href="https://wa.me/79816880958" target="_blank" rel="noopener">Написать в WhatsApp</a>
+        <a class="btn btn-glass btn-full" id="sheetPhoneBtn" href="tel:+79816880958">+7 (981) 688-09-58</a>
       </div>
     </div>
   </div>
