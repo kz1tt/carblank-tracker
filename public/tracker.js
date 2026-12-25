@@ -285,7 +285,7 @@
     // Auto cover: prefer real Yandex.Disk first photo if custom coverUrl is empty or demo!
     const coverImg = document.getElementById('carCover');
     if (files.source === 'yandex' && files.photos.length > 0 && (!order.coverUrl || order.coverUrl.startsWith('/assets/demo-'))) {
-      coverImg.src = files.photos[0].previewUrl;
+      coverImg.src = files.photos[0].hdUrl || files.photos[0].fullUrl || files.photos[0].previewUrl;
     } else if (order.coverUrl) {
       coverImg.src = order.coverUrl;
     } else {
@@ -425,7 +425,7 @@
     if (!state.visiblePhotos.length) return;
     state.lbIndex = (idx + state.visiblePhotos.length) % state.visiblePhotos.length;
     const item = state.visiblePhotos[state.lbIndex];
-    lbImg.src = item.previewUrl;
+    lbImg.src = item.hdUrl || item.previewUrl;
     lbTitle.textContent = item.name;
     lbCounter.textContent = `${state.lbIndex + 1} / ${state.visiblePhotos.length}`;
     lbDownloadBtn.href = item.downloadUrl || item.fullUrl;

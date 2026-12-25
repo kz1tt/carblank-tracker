@@ -478,9 +478,8 @@ async function fetchYandexResource(publicKey, subpath = '') {
   }
 }
 
-function pickPreviewUrl(item) {
+function pickSizeUrl(item, pref) {
   if (Array.isArray(item.sizes) && item.sizes.length) {
-    const pref = ['L', 'XL', 'M', 'XXXL', 'DEFAULT'];
     for (const name of pref) {
       const hit = item.sizes.find((s) => s.name === name && s.url);
       if (hit) return hit.url;
@@ -498,8 +497,10 @@ function classifyItem(item, folderName, publicKey) {
   const qsBase = `public_key=${encodeURIComponent(publicKey)}&path=${encodeURIComponent(itemPath)}&name=${encodeURIComponent(item.name || 'file')}`;
   const viewProxy = `/api/ydisk/view?${qsBase}`;
   const downloadProxy = `/api/ydisk/view?${qsBase}&dl=1`;
-  const rawPreview = pickPreviewUrl(item);
-  const previewProxy = rawPreview ? `/api/ydisk/preview?src=${encodeURIComponent(rawPreview)}` : null;
+  const rawThumb = pickSizeUrl(item, ['XL', 'L', 'M', 'XXL', 'DEFAULT']);
+  const rawHd = pickSizeUrl(item, ['XXXL', 'XXL', 'XL', 'L', 'DEFAULT']);
+  const previewProxy = rawThumb ? `/api/ydisk/preview?src=${encodeURIComponent(rawThumb)}` : null;
+  const hdProxy = rawHd ? `/api/ydisk/preview?src=${encodeURIComponent(rawHd)}` : null;
 
   if (mediaType === 'image' || IMAGE_EXTS.has(ext)) {
     return {
@@ -512,6 +513,7 @@ function classifyItem(item, folderName, publicKey) {
         path: itemPath,
         modified: item.modified || '',
         previewUrl: previewProxy || viewProxy,
+        hdUrl: hdProxy || viewProxy,
         fullUrl: viewProxy,
         downloadUrl: downloadProxy
       }
