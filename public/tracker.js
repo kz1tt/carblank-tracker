@@ -11,18 +11,37 @@
   const toastEl = document.getElementById('toast');
 
   const lightbox = document.getElementById('lightbox');
+  const lbViewport = document.getElementById('lbViewport');
+  const lbTrack = document.getElementById('lbTrack');
+  const lbSlotCurr = document.getElementById('lbSlotCurr');
+  const lbZoomWrap = document.getElementById('lbZoomWrap');
   const lbImg = document.getElementById('lbImg');
+  const lbImgPrev = document.getElementById('lbImgPrev');
+  const lbImgNext = document.getElementById('lbImgNext');
   const lbTitle = document.getElementById('lbTitle');
   const lbCounter = document.getElementById('lbCounter');
   const lbDownloadBtn = document.getElementById('lbDownloadBtn');
+  const lbProgressFill = document.getElementById('lbProgressFill');
+  const lbZoomPill = document.getElementById('lbZoomPill');
+
+  const heroTrack = document.getElementById('heroTrack');
+  const heroDots = document.getElementById('heroDots');
+  const heroBottomBar = document.getElementById('heroBottomBar');
+  const heroCounterTxt = document.getElementById('heroCounterTxt');
+  const heroPhotoPill = document.getElementById('heroPhotoPill');
+  const heroPrevBtn = document.getElementById('heroPrevBtn');
+  const heroNextBtn = document.getElementById('heroNextBtn');
 
   let state = {
     data: null,
     activeFolder: 'ALL',
     visiblePhotos: [],
     visibleVideos: [],
+    heroPhotos: [],
+    heroIdx: 0,
     photosExpanded: false,
     lbIndex: 0,
+    lbStripKey: '',
     selectedStageIdx: null
   };
 
@@ -165,12 +184,15 @@
       photosWrap.hidden = false;
       photosHeading.textContent = `Фотографии (${photos.length})`;
       const shown = state.photosExpanded || photos.length <= PREVIEW_LIMIT ? photos : photos.slice(0, PREVIEW_LIMIT);
-      photoGrid.innerHTML = shown.map((p, idx) => `
-        <button type="button" class="photo-tile" data-photo-idx="${idx}">
+      const isGenericName = (n) => /^(img|dsc|pxl|photo|whatsapp|screenshot|image)[-_ \d]/i.test(String(n || '').trim());
+      photoGrid.innerHTML = shown.map((p, idx) => {
+        const cap = isGenericName(p.name) ? '' : `<span class="photo-tile-cap">${escapeHtml(p.name)}</span>`;
+        return `
+        <button type="button" class="photo-tile" data-photo-idx="${idx}" aria-label="Фото ${idx + 1}">
           <img src="${escapeHtml(p.previewUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" />
-          <span class="photo-tile-cap">${escapeHtml(p.name)}</span>
-        </button>
-      `).join('');
+          ${cap}
+        </button>`;
+      }).join('');
       photoGrid.querySelectorAll('[data-photo-idx]').forEach((el) => {
         el.addEventListener('click', () => openLightbox(Number(el.dataset.photoIdx)));
       });
@@ -282,15 +304,8 @@
 
     document.getElementById('carEta').textContent = order.eta || 'Уточняется';
 
-    // Auto cover: prefer real Yandex.Disk first photo if custom coverUrl is empty or demo!
-    const coverImg = document.getElementById('carCover');
-    if (files.source === 'yandex' && files.photos.length > 0 && (!order.coverUrl || order.coverUrl.startsWith('/assets/demo-'))) {
-      coverImg.src = files.photos[0].hdUrl || files.photos[0].fullUrl || files.photos[0].previewUrl;
-    } else if (order.coverUrl) {
-      coverImg.src = order.coverUrl;
-    } else {
-      coverImg.src = '/assets/demo-bmw-m4.webp';
-    }
+    // Swipeable Hero Photo Carousel (Auto.ru / Airbnb VDP feel)
+    setupHeroCarousel(order, files);
 
     // Specs
     const specEntries = [
@@ -421,27 +436,223 @@
     renderFiles();
   }
 
-  function openLightbox(idx) {
-    if (!state.visiblePhotos.length) return;
-    state.lbIndex = (idx + state.visiblePhotos.length) % state.visiblePhotos.length;
-    const item = state.visiblePhotos[state.lbIndex];
-    lbImg.src = item.hdUrl || item.previewUrl;
-    lbTitle.textContent = item.name;
-    lbCounter.textContent = `${state.lbIndex + 1} / ${state.visiblePhotos.length}`;
-    lbDownloadBtn.href = item.downloadUrl || item.fullUrl;
+  // =========================================================================
+  // SWIPEABLE HERO CAROUSEL (Auto.ru / Airbnb native scroll-snap + HD lazy)
+  // =========================================================================
+  function getPhotoHd(p) {
+    return p?.hdUrl || p?.fullUrl || p?.previewUrl || '';
+  }
 
-    // Filmstrip thumbnails
+  function hydrateHeroAround(idx) {
+    if (!heroTrack) return;
+    const slides = heroTrack.querySelectorAll('.hero-slide img[data-src]');
+    slides.forEach((img) => {
+      const i = Number(img.dataset.idx);
+      if (Math.abs(i - idx) <= 2 && !img.getAttribute('src')) {
+        img.src = img.dataset.src;
+      }
+    });
+  }
+
+  function updateHeroIndicators(idx) {
+    const total = state.heroPhotos.length;
+    state.heroIdx = Math.max(0, Math.min(total - 1, idx));
+    if (heroCounterTxt) heroCounterTxt.textContent = `${state.heroIdx + 1} / ${total}`;
+    if (heroDots) {
+      // Sliding 5-dot window (Instagram / Airbnb style)
+      const maxDots = Math.min(total, 5);
+      let start = 0;
+      if (total > 5) {
+        start = Math.max(0, Math.min(total - 5, state.heroIdx - 2));
+      }
+      heroDots.innerHTML = Array.from({ length: maxDots }, (_, k) => {
+        const realIdx = start + k;
+        const active = realIdx === state.heroIdx ? 'is-active' : '';
+        const far = total > 5 && ((k === 0 && start > 0) || (k === maxDots - 1 && start + maxDots < total)) ? 'is-far' : '';
+        return `<span class="hero-dot ${active} ${far}"></span>`;
+      }).join('');
+    }
+    hydrateHeroAround(state.heroIdx);
+  }
+
+  function setupHeroCarousel(order, files) {
+    const photos = (files.photos && files.photos.length)
+      ? files.photos
+      : [{ name: order.title, hdUrl: order.coverUrl || '/assets/demo-bmw-m4.webp', previewUrl: order.coverUrl || '/assets/demo-bmw-m4.webp', fullUrl: order.coverUrl || '/assets/demo-bmw-m4.webp' }];
+
+    state.heroPhotos = photos;
+    state.heroIdx = 0;
+
+    if (!heroTrack) return;
+    heroTrack.innerHTML = photos.map((p, i) => `
+      <div class="hero-slide" data-hero-idx="${i}">
+        <img data-idx="${i}" data-src="${escapeHtml(getPhotoHd(p))}" ${i <= 2 ? `src="${escapeHtml(getPhotoHd(p))}"` : ''} alt="${escapeHtml(p.name || order.title)}" />
+      </div>
+    `).join('');
+    heroTrack.scrollLeft = 0;
+
+    const multi = photos.length > 1;
+    if (heroBottomBar) heroBottomBar.hidden = photos.length < 1;
+    if (heroPrevBtn) heroPrevBtn.hidden = !multi;
+    if (heroNextBtn) heroNextBtn.hidden = !multi;
+    updateHeroIndicators(0);
+
+    // Tap slide (without swipe) -> open 60fps Lightbox on that exact photo!
+    heroTrack.querySelectorAll('.hero-slide').forEach((slide) => {
+      slide.addEventListener('click', () => {
+        const idx = Number(slide.dataset.heroIdx || 0);
+        state.visiblePhotos = state.heroPhotos;
+        openLightbox(idx);
+      });
+    });
+  }
+
+  let heroScrollRaf = 0;
+  heroTrack?.addEventListener('scroll', () => {
+    if (heroScrollRaf) return;
+    heroScrollRaf = requestAnimationFrame(() => {
+      heroScrollRaf = 0;
+      const w = heroTrack.clientWidth || 1;
+      const idx = Math.round(heroTrack.scrollLeft / w);
+      if (idx !== state.heroIdx) updateHeroIndicators(idx);
+    });
+  }, { passive: true });
+
+  heroPrevBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const next = Math.max(0, state.heroIdx - 1);
+    heroTrack?.scrollTo({ left: next * (heroTrack.clientWidth || 1), behavior: 'smooth' });
+  });
+  heroNextBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const next = Math.min(state.heroPhotos.length - 1, state.heroIdx + 1);
+    heroTrack?.scrollTo({ left: next * (heroTrack.clientWidth || 1), behavior: 'smooth' });
+  });
+  heroPhotoPill?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    state.visiblePhotos = state.heroPhotos;
+    openLightbox(state.heroIdx);
+  });
+
+  // =========================================================================
+  // 60FPS NATIVE iOS FULLSCREEN LIGHTBOX (Direct swipe + Pinch/Double-Tap Zoom + Drag-to-Dismiss)
+  // =========================================================================
+  const preloadCache = new Set();
+  function preloadPhotoHd(idx) {
+    const n = state.visiblePhotos.length;
+    if (!n) return;
+    const item = state.visiblePhotos[(idx + n) % n];
+    const url = getPhotoHd(item);
+    if (!url || preloadCache.has(url)) return;
+    preloadCache.add(url);
+    const im = new Image();
+    im.src = url;
+  }
+
+  const zoom = { scale: 1, tx: 0, ty: 0 };
+  let zoomPillTimer = null;
+
+  function applyZoomTransform(animated = false) {
+    if (!lbZoomWrap) return;
+    lbZoomWrap.style.transition = animated ? 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+    lbZoomWrap.style.transform = `translate3d(${zoom.tx}px, ${zoom.ty}px, 0) scale(${zoom.scale})`;
+  }
+
+  function clampZoomPan() {
+    const rect = lbViewport?.getBoundingClientRect();
+    if (!rect || zoom.scale <= 1) {
+      zoom.tx = 0;
+      zoom.ty = 0;
+      return;
+    }
+    const maxX = (rect.width * (zoom.scale - 1)) / 2;
+    const maxY = (rect.height * (zoom.scale - 1)) / 2;
+    zoom.tx = Math.max(-maxX, Math.min(maxX, zoom.tx));
+    zoom.ty = Math.max(-maxY, Math.min(maxY, zoom.ty));
+  }
+
+  function showZoomBadge(s) {
+    if (!lbZoomPill) return;
+    if (s <= 1.03) {
+      lbZoomPill.hidden = true;
+      return;
+    }
+    lbZoomPill.textContent = `${s.toFixed(1)}×`;
+    lbZoomPill.hidden = false;
+    clearTimeout(zoomPillTimer);
+    zoomPillTimer = setTimeout(() => { lbZoomPill.hidden = true; }, 1100);
+  }
+
+  function resetZoom(animated = false) {
+    zoom.scale = 1;
+    zoom.tx = 0;
+    zoom.ty = 0;
+    applyZoomTransform(animated);
+    if (lbZoomPill) lbZoomPill.hidden = true;
+  }
+
+  function syncFilmstrip() {
     const strip = document.getElementById('lbStrip');
-    if (strip) {
+    if (!strip) return;
+    const key = state.visiblePhotos.map((p) => p.path || p.name).join('|');
+    if (state.lbStripKey !== key) {
+      state.lbStripKey = key;
       strip.innerHTML = state.visiblePhotos.map((p, i) => `
-        <button type="button" class="lb-thumb ${i === state.lbIndex ? 'is-active' : ''}" data-lb-jump="${i}">
-          <img src="${escapeHtml(p.previewUrl)}" alt="" loading="lazy" />
+        <button type="button" class="lb-thumb ${i === state.lbIndex ? 'is-active' : ''}" data-lb-jump="${i}" aria-label="Фото ${i + 1}">
+          <img src="${escapeHtml(p.thumbUrl || p.previewUrl)}" alt="" ${i > 22 ? 'loading="lazy"' : ''} />
         </button>
       `).join('');
       strip.querySelectorAll('[data-lb-jump]').forEach((b) => {
-        b.addEventListener('click', () => openLightbox(Number(b.dataset.lbJump)));
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openLightbox(Number(b.dataset.lbJump));
+        });
       });
-      strip.querySelector('.lb-thumb.is-active')?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    } else {
+      strip.querySelectorAll('.lb-thumb').forEach((el, i) => {
+        el.classList.toggle('is-active', i === state.lbIndex);
+      });
+    }
+    strip.querySelector('.lb-thumb.is-active')?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }
+
+  function openLightbox(idx) {
+    const total = state.visiblePhotos.length;
+    if (!total) return;
+    state.lbIndex = ((idx % total) + total) % total;
+
+    const curr = state.visiblePhotos[state.lbIndex];
+    const prev = state.visiblePhotos[(state.lbIndex - 1 + total) % total];
+    const next = state.visiblePhotos[(state.lbIndex + 1) % total];
+
+    resetZoom(false);
+    if (lbTrack) {
+      lbTrack.style.transition = 'none';
+      lbTrack.style.transform = 'translate3d(0, 0, 0)';
+    }
+    if (lbSlotCurr) {
+      lbSlotCurr.style.transition = 'none';
+      lbSlotCurr.style.transform = 'translate3d(0, 0, 0) scale(1)';
+    }
+    lightbox.style.setProperty('--lb-alpha', '0.96');
+
+    lbImg.src = getPhotoHd(curr);
+    if (lbImgPrev) lbImgPrev.src = total > 1 ? getPhotoHd(prev) : '';
+    if (lbImgNext) lbImgNext.src = total > 1 ? getPhotoHd(next) : '';
+
+    lbTitle.textContent = curr.name || 'Фото';
+    lbCounter.textContent = `${state.lbIndex + 1} / ${total}`;
+    lbDownloadBtn.href = curr.downloadUrl || curr.fullUrl || getPhotoHd(curr);
+    if (lbProgressFill) lbProgressFill.style.width = `${Math.round(((state.lbIndex + 1) / total) * 100)}%`;
+
+    syncFilmstrip();
+    preloadPhotoHd(state.lbIndex - 2);
+    preloadPhotoHd(state.lbIndex + 2);
+
+    // Sync hero carousel smoothly in background if matching photos
+    if (heroTrack && state.heroPhotos.length === total && state.heroIdx !== state.lbIndex) {
+      heroTrack.scrollTo({ left: state.lbIndex * (heroTrack.clientWidth || 1), behavior: 'instant' });
+      updateHeroIndicators(state.lbIndex);
     }
 
     lightbox.hidden = false;
@@ -450,20 +661,204 @@
     document.body.style.overflow = 'hidden';
   }
 
+  function slideLightbox(dir) {
+    const total = state.visiblePhotos.length;
+    if (total <= 1 || !lbTrack) {
+      openLightbox(state.lbIndex + dir);
+      return;
+    }
+    const w = lbViewport?.clientWidth || window.innerWidth;
+    lbTrack.style.transition = 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)';
+    lbTrack.style.transform = `translate3d(${dir > 0 ? -w : w}px, 0, 0)`;
+    setTimeout(() => openLightbox(state.lbIndex + dir), 255);
+  }
+
   function closeLightbox() {
     lightbox.hidden = true;
-    lightbox.classList.remove('is-open');
+    lightbox.classList.remove('is-open', 'is-chrome-hidden');
     lightbox.setAttribute('aria-hidden', 'true');
+    lightbox.style.setProperty('--lb-alpha', '0.96');
+    resetZoom(false);
     document.body.style.overflow = '';
   }
 
-  // Mobile touch swipe inside lightbox
-  let touchStartX = 0;
-  lightbox.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
-  lightbox.addEventListener('touchend', (e) => {
-    const dx = e.changedTouches[0].clientX - touchStartX;
-    if (Math.abs(dx) > 45) openLightbox(state.lbIndex + (dx < 0 ? 1 : -1));
+  // Direct-manipulation multi-touch engine (Swipe / Vertical Drag-to-Dismiss / Pinch Zoom / Double-Tap Zoom / Single-Tap Chrome Toggle)
+  const g = {
+    mode: 'idle', // 'idle' | 'swipe' | 'dismiss' | 'pan' | 'pinch'
+    startX: 0, startY: 0,
+    lastX: 0, lastY: 0,
+    startTime: 0,
+    moved: false,
+    initTx: 0, initTy: 0,
+    pinchDist0: 0, pinchScale0: 1,
+    lastTapAt: 0,
+    tapTimer: null
+  };
+
+  function dist2(t0, t1) {
+    return Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+  }
+
+  lbViewport?.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      g.mode = 'pinch';
+      g.moved = true;
+      g.pinchDist0 = dist2(e.touches[0], e.touches[1]) || 1;
+      g.pinchScale0 = zoom.scale;
+      return;
+    }
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0];
+    g.startX = g.lastX = t.clientX;
+    g.startY = g.lastY = t.clientY;
+    g.startTime = performance.now();
+    g.moved = false;
+    g.initTx = zoom.tx;
+    g.initTy = zoom.ty;
+    g.mode = zoom.scale > 1.03 ? 'pan' : 'pending';
+    if (lbTrack) lbTrack.style.transition = 'none';
+    if (lbSlotCurr) lbSlotCurr.style.transition = 'none';
+    if (lbZoomWrap) lbZoomWrap.style.transition = 'none';
+  }, { passive: false });
+
+  lbViewport?.addEventListener('touchmove', (e) => {
+    if (g.mode === 'pinch' && e.touches.length === 2) {
+      e.preventDefault();
+      const d = dist2(e.touches[0], e.touches[1]);
+      zoom.scale = Math.max(1, Math.min(4, g.pinchScale0 * (d / g.pinchDist0)));
+      clampZoomPan();
+      applyZoomTransform(false);
+      showZoomBadge(zoom.scale);
+      return;
+    }
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = t.clientX - g.startX;
+    const dy = t.clientY - g.startY;
+    g.lastX = t.clientX;
+    g.lastY = t.clientY;
+
+    if (Math.hypot(dx, dy) > 8) g.moved = true;
+
+    if (g.mode === 'pending' && g.moved) {
+      g.mode = Math.abs(dx) >= Math.abs(dy) ? 'swipe' : 'dismiss';
+    }
+
+    if (g.mode === 'swipe') {
+      e.preventDefault();
+      if (lbTrack) lbTrack.style.transform = `translate3d(${dx}px, 0, 0)`;
+    } else if (g.mode === 'dismiss') {
+      e.preventDefault();
+      const scale = Math.max(0.76, 1 - Math.abs(dy) / 920);
+      const alpha = Math.max(0.22, 0.96 - Math.abs(dy) / 420);
+      if (lbSlotCurr) lbSlotCurr.style.transform = `translate3d(0, ${dy}px, 0) scale(${scale})`;
+      lightbox.style.setProperty('--lb-alpha', alpha.toFixed(3));
+    } else if (g.mode === 'pan') {
+      e.preventDefault();
+      zoom.tx = g.initTx + dx;
+      zoom.ty = g.initTy + dy;
+      clampZoomPan();
+      applyZoomTransform(false);
+    }
+  }, { passive: false });
+
+  lbViewport?.addEventListener('touchend', (e) => {
+    if (g.mode === 'pinch') {
+      if (e.touches.length < 2) {
+        g.mode = 'idle';
+        if (zoom.scale < 1.08) resetZoom(true);
+        else { clampZoomPan(); applyZoomTransform(true); }
+      }
+      return;
+    }
+
+    const dx = g.lastX - g.startX;
+    const dy = g.lastY - g.startY;
+    const dt = Math.max(16, performance.now() - g.startTime);
+
+    if (!g.moved && g.mode !== 'idle') {
+      const now = performance.now();
+      if (now - g.lastTapAt < 280) {
+        // Double-tap -> toggle 2.4x zoom centered on tap point!
+        clearTimeout(g.tapTimer);
+        g.lastTapAt = 0;
+        if (zoom.scale > 1.1) {
+          resetZoom(true);
+        } else {
+          const rect = lbViewport.getBoundingClientRect();
+          const ox = g.startX - (rect.left + rect.width / 2);
+          const oy = g.startY - (rect.top + rect.height / 2);
+          zoom.scale = 2.4;
+          zoom.tx = -ox * 1.1;
+          zoom.ty = -oy * 1.1;
+          clampZoomPan();
+          applyZoomTransform(true);
+          showZoomBadge(zoom.scale);
+        }
+      } else {
+        g.lastTapAt = now;
+        g.tapTimer = setTimeout(() => {
+          lightbox.classList.toggle('is-chrome-hidden');
+        }, 250);
+      }
+      g.mode = 'idle';
+      return;
+    }
+
+    if (g.mode === 'swipe') {
+      const w = lbViewport.clientWidth || window.innerWidth;
+      const vx = dx / dt;
+      if (state.visiblePhotos.length > 1 && (Math.abs(dx) > w * 0.2 || Math.abs(vx) > 0.32)) {
+        const dir = dx < 0 ? 1 : -1;
+        lbTrack.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
+        lbTrack.style.transform = `translate3d(${dir > 0 ? -w : w}px, 0, 0)`;
+        setTimeout(() => openLightbox(state.lbIndex + dir), 245);
+      } else {
+        lbTrack.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
+        lbTrack.style.transform = 'translate3d(0, 0, 0)';
+      }
+    } else if (g.mode === 'dismiss') {
+      const vy = Math.abs(dy) / dt;
+      if (Math.abs(dy) > 95 || vy > 0.45) {
+        if (lbSlotCurr) {
+          lbSlotCurr.style.transition = 'transform 0.2s ease, opacity 0.2s ease';
+          lbSlotCurr.style.transform = `translate3d(0, ${dy > 0 ? 280 : -280}px, 0) scale(0.76)`;
+          lbSlotCurr.style.opacity = '0';
+        }
+        lightbox.style.setProperty('--lb-alpha', '0');
+        setTimeout(() => {
+          if (lbSlotCurr) lbSlotCurr.style.opacity = '';
+          closeLightbox();
+        }, 190);
+      } else {
+        if (lbSlotCurr) {
+          lbSlotCurr.style.transition = 'transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)';
+          lbSlotCurr.style.transform = 'translate3d(0, 0, 0) scale(1)';
+        }
+        lightbox.style.setProperty('--lb-alpha', '0.96');
+      }
+    } else if (g.mode === 'pan') {
+      clampZoomPan();
+      applyZoomTransform(true);
+    }
+
+    g.mode = 'idle';
   }, { passive: true });
+
+  // Desktop double-click zoom on photo
+  lbViewport?.addEventListener('dblclick', (e) => {
+    if (zoom.scale > 1.1) {
+      resetZoom(true);
+    } else {
+      const rect = lbViewport.getBoundingClientRect();
+      zoom.scale = 2.2;
+      zoom.tx = -(e.clientX - (rect.left + rect.width / 2)) * 0.9;
+      zoom.ty = -(e.clientY - (rect.top + rect.height / 2)) * 0.9;
+      clampZoomPan();
+      applyZoomTransform(true);
+      showZoomBadge(zoom.scale);
+    }
+  });
 
   // Inline Video Player Modal
   const videoModal = document.getElementById('videoModal');
@@ -529,11 +924,8 @@
   });
 
   document.getElementById('lbCloseBtn').addEventListener('click', closeLightbox);
-  document.getElementById('lbPrevBtn').addEventListener('click', () => openLightbox(state.lbIndex - 1));
-  document.getElementById('lbNextBtn').addEventListener('click', () => openLightbox(state.lbIndex + 1));
-  lightbox.addEventListener('click', (e) => {
-    if (e.target === lightbox || e.target.classList.contains('lb-stage')) closeLightbox();
-  });
+  document.getElementById('lbPrevBtn').addEventListener('click', () => slideLightbox(-1));
+  document.getElementById('lbNextBtn').addEventListener('click', () => slideLightbox(1));
   document.addEventListener('keydown', (e) => {
     if (videoModal && !videoModal.hidden && e.key === 'Escape') {
       closeVideoModal();
@@ -541,8 +933,8 @@
     }
     if (lightbox.hidden) return;
     if (e.key === 'Escape') closeLightbox();
-    if (e.key === 'ArrowLeft') openLightbox(state.lbIndex - 1);
-    if (e.key === 'ArrowRight') openLightbox(state.lbIndex + 1);
+    if (e.key === 'ArrowLeft') slideLightbox(-1);
+    if (e.key === 'ArrowRight') slideLightbox(1);
   });
 
   async function fetchTracker(forceRefresh = false) {

@@ -497,8 +497,10 @@ function classifyItem(item, folderName, publicKey) {
   const qsBase = `public_key=${encodeURIComponent(publicKey)}&path=${encodeURIComponent(itemPath)}&name=${encodeURIComponent(item.name || 'file')}`;
   const viewProxy = `/api/ydisk/view?${qsBase}`;
   const downloadProxy = `/api/ydisk/view?${qsBase}&dl=1`;
+  const rawMini = pickSizeUrl(item, ['S', 'M', 'L', 'DEFAULT']);
   const rawThumb = pickSizeUrl(item, ['XL', 'L', 'M', 'XXL', 'DEFAULT']);
   const rawHd = pickSizeUrl(item, ['XXXL', 'XXL', 'XL', 'L', 'DEFAULT']);
+  const miniProxy = rawMini ? `/api/ydisk/preview?src=${encodeURIComponent(rawMini)}` : null;
   const previewProxy = rawThumb ? `/api/ydisk/preview?src=${encodeURIComponent(rawThumb)}` : null;
   const hdProxy = rawHd ? `/api/ydisk/preview?src=${encodeURIComponent(rawHd)}` : null;
 
@@ -512,6 +514,7 @@ function classifyItem(item, folderName, publicKey) {
         ext: ext.toUpperCase() || 'IMG',
         path: itemPath,
         modified: item.modified || '',
+        thumbUrl: miniProxy || previewProxy || viewProxy,
         previewUrl: previewProxy || viewProxy,
         hdUrl: hdProxy || viewProxy,
         fullUrl: viewProxy,

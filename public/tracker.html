@@ -48,8 +48,12 @@
         <!-- LEFT COLUMN: VEHICLE HERO + YANDEX.DISK PHOTOS & DOCS -->
         <div>
           <section class="card spotlight-card hero-card anim-in anim-d1">
-            <div class="hero-media">
-              <img id="carCover" src="/assets/demo-bmw-m4.webp" alt="Автомобиль клиента" />
+            <div class="hero-media" id="heroMedia">
+              <div class="hero-track" id="heroTrack" role="region" aria-label="Галерея автомобиля">
+                <div class="hero-slide" data-hero-idx="0">
+                  <img id="carCover" src="/assets/demo-bmw-m4.webp" alt="Автомобиль клиента" />
+                </div>
+              </div>
               <div class="hero-media-scrim"></div>
               <div class="hero-badges">
                 <span class="pill pill-dark" id="routeBadge">Южная Корея → Санкт-Петербург</span>
@@ -57,6 +61,15 @@
                   <span class="live-dot"></span>
                   <span>Этап 4 из 7</span>
                 </span>
+              </div>
+              <button type="button" class="hero-arrow hero-prev" id="heroPrevBtn" aria-label="Предыдущее фото" hidden>‹</button>
+              <button type="button" class="hero-arrow hero-next" id="heroNextBtn" aria-label="Следующее фото" hidden>›</button>
+              <div class="hero-bottom-bar" id="heroBottomBar" hidden>
+                <div class="hero-dots" id="heroDots" aria-hidden="true"></div>
+                <button type="button" class="hero-photo-pill" id="heroPhotoPill" title="Открыть во весь экран">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                  <span id="heroCounterTxt">1 / 1</span>
+                </button>
               </div>
             </div>
 
@@ -192,23 +205,44 @@
     </div>
   </main>
 
-  <!-- FULLSCREEN LIGHTBOX -->
+  <!-- 60FPS NATIVE iOS FULLSCREEN PHOTO LIGHTBOX -->
   <div class="lightbox" id="lightbox" hidden aria-hidden="true">
     <div class="lb-top">
-      <div style="display:flex;align-items:center;min-width:0;">
+      <div class="lb-head-meta">
+        <span class="lb-counter-pill" id="lbCounter">1 / 1</span>
         <span class="lb-title" id="lbTitle">Фото</span>
-        <span class="lb-counter" id="lbCounter">1 / 1</span>
       </div>
-      <button class="btn btn-ghost btn-xs" type="button" id="lbCloseBtn">Закрыть</button>
+      <div class="lb-top-actions">
+        <a class="lb-icon-btn" id="lbDownloadBtn" href="#" target="_blank" rel="noopener" title="Скачать оригинал" aria-label="Скачать оригинал">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </a>
+        <button class="lb-icon-btn lb-close-btn" type="button" id="lbCloseBtn" aria-label="Закрыть">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
     </div>
-    <div class="lb-stage">
+
+    <div class="lb-stage" id="lbStage">
       <button class="lb-nav lb-prev" type="button" id="lbPrevBtn" aria-label="Предыдущее">‹</button>
-      <img id="lbImg" src="" alt="" />
+      <div class="lb-viewport" id="lbViewport">
+        <div class="lb-track" id="lbTrack">
+          <div class="lb-slot lb-slot-prev" id="lbSlotPrev"><img id="lbImgPrev" src="" alt="" draggable="false" /></div>
+          <div class="lb-slot lb-slot-curr" id="lbSlotCurr">
+            <div class="lb-zoom-wrap" id="lbZoomWrap">
+              <img id="lbImg" src="" alt="" draggable="false" />
+            </div>
+          </div>
+          <div class="lb-slot lb-slot-next" id="lbSlotNext"><img id="lbImgNext" src="" alt="" draggable="false" /></div>
+        </div>
+      </div>
+      <span class="lb-zoom-pill" id="lbZoomPill" hidden>1.0×</span>
       <button class="lb-nav lb-next" type="button" id="lbNextBtn" aria-label="Следующее">›</button>
     </div>
-    <div class="lb-foot" style="flex-direction:column;gap:10px;">
+
+    <div class="lb-foot">
+      <div class="lb-progress-rail" aria-hidden="true"><div class="lb-progress-fill" id="lbProgressFill"></div></div>
       <div class="lb-strip" id="lbStrip"></div>
-      <a class="btn btn-primary btn-sm" id="lbDownloadBtn" href="#" target="_blank" rel="noopener">Открыть / скачать оригинал</a>
+      <div class="lb-gesture-hint" id="lbHint">Свайп · Двойной тап — зум · Свайп вниз — закрыть</div>
     </div>
   </div>
 
