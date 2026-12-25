@@ -8,7 +8,7 @@
     "managerWa": "https://wa.me/79816880958",
     "siteUrl": "https://car-blank.ru/",
     "publicBaseUrl": "",
-    "webhookSecret": "cb_wh_b544151063c5",
+    "webhookSecret": "cb_wh_d0f6ed9cdf4f",
     "tgBotToken": "",
     "requireAdminPin": false,
     "adminPin": "2026",
@@ -32,8 +32,8 @@
       "clientTg": "@alex_spb",
       "clientChatId": "",
       "vehicleType": "auto",
-      "title": "BMW M4 Competition",
-      "year": "2022",
+      "title": "Kia Sorento Hybrid",
+      "year": "2021",
       "template": "korea",
       "countryFrom": "Южная Корея",
       "cityTo": "Санкт-Петербург",
@@ -44,17 +44,17 @@
         "Санкт-Петербург"
       ],
       "specs": {
-        "power": "510 л.с.",
-        "engine": "3.0 бензин",
-        "mileage": "18 400 км",
-        "drive": "Полный xDrive",
-        "vin": "WBS31AZ090CK84219",
-        "color": "Skyscraper Grey"
+        "power": "230 л.с.",
+        "engine": "1.6 гибрид",
+        "mileage": "По осмотру",
+        "drive": "Полный",
+        "vin": "",
+        "color": "Серый металлик"
       },
       "eta": "18 января",
-      "yandexDiskUrl": "",
+      "yandexDiskUrl": "https://disk.yandex.ru/d/nGbpc1dvtn4NwA",
       "coverUrl": "/assets/demo-bmw-m4.webp",
-      "managerNote": "Таможня пройдена без задержек. Документы и свежие фото из порта уже в папке ниже.",
+      "managerNote": "Осмотр на стоянке в Корее выполнен. Фотоотчёт и видеообзоры загружены в папку ниже.",
       "stages": [
         {
           "id": "st_1",
@@ -149,9 +149,9 @@
         ]
       },
       "views": 14,
-      "lastViewedAt": "2026-12-25T09:32:28.951Z",
-      "createdAt": "2026-12-25T09:44:28.949Z",
-      "updatedAt": "2026-12-25T09:44:28.949Z"
+      "lastViewedAt": "2026-12-25T10:20:26.348Z",
+      "createdAt": "2026-12-25T10:32:26.347Z",
+      "updatedAt": "2026-12-25T10:32:26.347Z"
     },
     {
       "code": "CB-4819",
@@ -246,9 +246,9 @@
         ]
       },
       "views": 9,
-      "lastViewedAt": "2026-12-25T08:56:28.951Z",
-      "createdAt": "2026-12-25T09:44:28.949Z",
-      "updatedAt": "2026-12-25T09:44:28.949Z"
+      "lastViewedAt": "2026-12-25T09:44:26.348Z",
+      "createdAt": "2026-12-25T10:32:26.347Z",
+      "updatedAt": "2026-12-25T10:32:26.347Z"
     },
     {
       "code": "CB-4814",
@@ -350,9 +350,9 @@
         ]
       },
       "views": 21,
-      "lastViewedAt": "2026-12-25T07:44:28.951Z",
-      "createdAt": "2026-12-25T09:44:28.949Z",
-      "updatedAt": "2026-12-25T09:44:28.949Z"
+      "lastViewedAt": "2026-12-25T08:32:26.348Z",
+      "createdAt": "2026-12-25T10:32:26.347Z",
+      "updatedAt": "2026-12-25T10:32:26.347Z"
     }
   ],
   "webhookLogs": [],
