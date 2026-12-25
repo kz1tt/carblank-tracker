@@ -2284,3 +2284,118 @@ img { display: block; max-width: 100%; }
   flex-direction: column;
   gap: 10px;
 }
+
+
+/* ==========================================================================
+   @tranmautritam PROGRESSIVE PIE STATUS BADGES VS SCULPTED TACTILE CHIPS
+   ========================================================================== */
+.oi-stage-box {
+  align-items: flex-start !important;
+}
+.st-pie-ic {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+/* Flat Read-Only Status Badges (ZERO drop shadow, inset 1px hairline border) */
+.st-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.st-badge-xs {
+  padding: 3px 8px;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.st-badge-hero {
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  padding: 6px 12px;
+}
+
+/* Dark-adapted restrained status tints (13–16% fill, no neon rainbow) */
+.st-tone-muted {
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.13);
+}
+.st-tone-amber {
+  background: rgba(245, 158, 11, 0.14);
+  color: #fbbf24;
+  box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.30);
+}
+.st-tone-blue {
+  background: rgba(96, 165, 250, 0.14);
+  color: #93c5fd;
+  box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.30);
+}
+.st-tone-orange {
+  background: rgba(255, 98, 10, 0.17);
+  color: #ff9457;
+  box-shadow: inset 0 0 0 1px rgba(255, 98, 10, 0.38);
+}
+.st-tone-green {
+  background: rgba(34, 197, 94, 0.14);
+  color: #4ade80;
+  box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.32);
+}
+
+/* Over bright vehicle photography, layer a deep dark frosted backing behind the tint */
+.st-badge-hero.st-tone-orange {
+  background: linear-gradient(rgba(255, 98, 10, 0.22), rgba(255, 98, 10, 0.22)), rgba(10, 12, 17, 0.80);
+  color: #ff9f68;
+}
+.st-badge-hero.st-tone-amber {
+  background: linear-gradient(rgba(245, 158, 11, 0.18), rgba(245, 158, 11, 0.18)), rgba(10, 12, 17, 0.80);
+}
+.st-badge-hero.st-tone-blue {
+  background: linear-gradient(rgba(96, 165, 250, 0.18), rgba(96, 165, 250, 0.18)), rgba(10, 12, 17, 0.80);
+}
+.st-badge-hero.st-tone-green {
+  background: linear-gradient(rgba(34, 197, 94, 0.18), rgba(34, 197, 94, 0.18)), rgba(10, 12, 17, 0.80);
+}
+
+/* Timeline Pie Nodes */
+.stage-node-pie {
+  background: #0d1017 !important;
+  border: 0 !important;
+  width: 24px !important;
+  height: 24px !important;
+}
+.stage-done .stage-node-pie { color: #4ade80; }
+.stage-active .stage-node-pie {
+  color: #ff7c33;
+  box-shadow: 0 0 0 4px rgba(255, 98, 10, 0.16);
+}
+.stage-pending .stage-node-pie { color: #64748b; }
+
+/* Sculpted 4-Layer Tactile Interactive Chips (contact + hairline + negative-spread lift + top highlight) */
+.folder-tab,
+.media-seg-btn.is-active,
+.btn-glass {
+  box-shadow:
+    0 1px 1.2px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.085),
+    0 5px 12px -4px rgba(0, 0, 0, 0.72),
+    inset 0 1px 2px rgba(255, 255, 255, 0.12) !important;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, background-color 0.16s ease;
+}
+.folder-tab:active,
+.media-seg-btn:active,
+.btn-glass:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+}

@@ -92,6 +92,31 @@
     box.appendChild(img);
   }
 
+  // Progressive clockwise status pie SVG icon (0% -> 25% -> 50% -> 75% -> checkmark, @tranmautritam / Linear craft)
+  function statusPieSvg(pct, isDone = false, size = 15) {
+    if (isDone || pct >= 100) {
+      return `<svg class="st-pie-ic" width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5"/><path d="M5.1 8.2 7.1 10.1 11 6" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+    const p = Math.max(0, Math.min(99, Number(pct) || 0));
+    if (p <= 0) {
+      return `<svg class="st-pie-ic" width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5"/></svg>`;
+    }
+    const r = 4.35;
+    const rad = ((p / 100) * 360 - 90) * (Math.PI / 180);
+    const x = (8 + r * Math.cos(rad)).toFixed(2);
+    const y = (8 + r * Math.sin(rad)).toFixed(2);
+    const large = p > 50 ? 1 : 0;
+    return `<svg class="st-pie-ic" width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5"/><path d="M 8 8 L 8 ${(8 - r).toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x} ${y} Z" fill="currentColor"/></svg>`;
+  }
+
+  function stageToneByPct(pct, allDone) {
+    if (allDone || pct >= 100) return 'st-tone-green';
+    if (pct >= 60) return 'st-tone-orange';
+    if (pct >= 35) return 'st-tone-blue';
+    if (pct > 0) return 'st-tone-amber';
+    return 'st-tone-muted';
+  }
+
   function showToast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.add('is-show');
@@ -359,8 +384,9 @@
     const activeStage = stages[activeIdx] || { title: 'В обработке' };
 
     const stageBadge = document.getElementById('stageCounterBadge');
-    stageBadge.className = allDone ? 'pill pill-green' : 'pill pill-accent';
-    stageBadge.innerHTML = `<span class="live-dot"></span><span>${allDone ? 'Готов к выдаче' : `Этап ${activeIdx + 1} из ${total}`}</span>`;
+    const heroTone = stageToneByPct(pct, allDone);
+    stageBadge.className = `st-badge st-badge-hero ${heroTone}`;
+    stageBadge.innerHTML = `${statusPieSvg(pct, allDone, 15)}<span>${allDone ? 'Готов к выдаче' : `Этап ${activeIdx + 1} из ${total}`}</span>`;
 
     document.getElementById('activeStageTitle').textContent = allDone ? 'Автомобиль готов к выдаче' : activeStage.title;
     document.getElementById('progressPct').textContent = `${pct}%`;
@@ -404,23 +430,26 @@
       noteBox.hidden = true;
     }
 
-    // Interactive Timeline list (click any stage to inspect & preview corridor position!)
+    // Interactive Timeline list with progressive pie icons & flat read-only status badges
     const tlList = document.getElementById('timelineList');
     tlList.innerHTML = stages.map((st, idx) => {
       const cls = st.status === 'done' ? 'stage-done' : st.status === 'active' ? 'stage-active' : 'stage-pending';
-      const icon = st.status === 'done' ? '✓' : idx + 1;
+      const stPct = st.status === 'done' ? 100 : st.status === 'active' ? pct : 0;
+      const nodeSvg = statusPieSvg(stPct, st.status === 'done', 18);
+      const badgeTone = st.status === 'done' ? 'st-tone-green' : st.status === 'active' ? 'st-tone-orange' : 'st-tone-muted';
+      const badgeText = st.status === 'done' ? 'Пройдено' : st.status === 'active' ? 'В работе' : 'Ожидает';
       const sel = state.selectedStageIdx === idx ? 'is-selected' : '';
       const statusHint = st.status === 'done' ? 'Этап завершён' : st.status === 'active' ? 'Текущий этап в работе' : 'Предстоящий этап';
       return `
         <div class="stage-item ${cls} ${sel}" data-stage-idx="${idx}" role="button" tabindex="0">
           <div class="stage-rail">
-            <span class="stage-node">${icon}</span>
+            <span class="stage-node stage-node-pie">${nodeSvg}</span>
             <span class="stage-line"></span>
           </div>
           <div class="stage-body">
             <div class="stage-row-top">
               <span class="stage-name">${escapeHtml(st.title)}</span>
-              ${st.date ? `<span class="stage-date">${escapeHtml(st.date)}</span>` : ''}
+              ${st.date ? `<span class="stage-date">${escapeHtml(st.date)}</span>` : `<span class="st-badge st-badge-xs ${badgeTone}">${badgeText}</span>`}
             </div>
             ${st.note ? `<div class="stage-note">${escapeHtml(st.note)}</div>` : ''}
             <div class="stage-inspect-hint">${statusHint}</div>

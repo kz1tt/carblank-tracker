@@ -81,6 +81,22 @@
     `;
   }
 
+  function statusPieSvg(pct, isDone = false, size = 14) {
+    if (isDone || pct >= 100) {
+      return `<svg class="st-pie-ic" width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5"/><path d="M5.1 8.2 7.1 10.1 11 6" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+    const p = Math.max(0, Math.min(99, Number(pct) || 0));
+    if (p <= 0) {
+      return `<svg class="st-pie-ic" width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5"/></svg>`;
+    }
+    const r = 4.35;
+    const rad = ((p / 100) * 360 - 90) * (Math.PI / 180);
+    const x = (8 + r * Math.cos(rad)).toFixed(2);
+    const y = (8 + r * Math.sin(rad)).toFixed(2);
+    const large = p > 50 ? 1 : 0;
+    return `<svg class="st-pie-ic" width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5"/><path d="M 8 8 L 8 ${(8 - r).toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x} ${y} Z" fill="currentColor"/></svg>`;
+  }
+
   function renderOrders() {
     const list = document.getElementById('ordersList');
     if (state.orders.length) {
@@ -101,6 +117,11 @@
       const clientUrl = `${window.location.origin}/t/${o.code}`;
       const tgShare = `https://t.me/share/url?url=${encodeURIComponent(clientUrl)}&text=${encodeURIComponent(`Отслеживание вашего ${o.title} в CarBlank — статусы, фото и документы в одном месте:`)}`;
 
+      const doneCnt = stages.filter((s) => s.status === 'done').length;
+      const allDone = stages.length > 0 && doneCnt === stages.length;
+      const pct = allDone ? 100 : Math.round(((actIdx + 0.5) / Math.max(1, stages.length)) * 100);
+      const tone = allDone ? 'st-tone-green' : pct >= 60 ? 'st-tone-orange' : pct >= 35 ? 'st-tone-blue' : 'st-tone-amber';
+
       return `
         <article class="order-item">
           <div>
@@ -117,7 +138,10 @@
           </div>
 
           <div class="oi-stage-box">
-            <div class="oi-stage-name">Этап ${actIdx + 1}/${stages.length}: ${esc(curStage.title)}</div>
+            <div class="st-badge ${tone}" style="max-width:100%;">
+              ${statusPieSvg(pct, allDone, 14)}
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${allDone ? 'Готов к выдаче' : `Этап ${actIdx + 1}/${stages.length} · ${esc(curStage.title)}`}</span>
+            </div>
             <div class="oi-meta-pills">
               <span class="mini-pill ${o.yandexDiskUrl ? 'mini-pill-yd' : ''}">
                 ${o.yandexDiskUrl ? 'Яндекс.Диск подключён' : 'Яндекс.Диск не привязан'}
