@@ -1,0 +1,12 @@
+{
+  "name": "carblank-tracker",
+  "version": "1.0.0",
+  "description": "CarBlank — Клиентский трекер доставки авто/мото с интеграцией Яндекс.Диска и Битрикс24",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

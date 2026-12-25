@@ -1,0 +1,367 @@
+{
+  "settings": {
+    "brandName": "CarBlank",
+    "tagline": "Персональный Автомобильный Сервис",
+    "managerPhone": "+7 (981) 688-09-58",
+    "managerPhoneRaw": "+79816880958",
+    "managerTg": "https://t.me/CarBlank_SPB",
+    "managerWa": "https://wa.me/79816880958",
+    "siteUrl": "https://car-blank.ru/",
+    "publicBaseUrl": "",
+    "webhookSecret": "cb_wh_e130d44db2e9",
+    "tgBotToken": "",
+    "requireAdminPin": false,
+    "adminPin": "2026",
+    "hideAdminLinkOnClient": false,
+    "bitrixStageMap": {
+      "NEW": 0,
+      "PREPARATION": 1,
+      "PREPAYMENT_INVOICE": 2,
+      "EXECUTING": 3,
+      "FINAL_INVOICE": 4,
+      "UC_AUTOVOZ": 5,
+      "WON": 6
+    }
+  },
+  "orders": [
+    {
+      "code": "CB-4821",
+      "bitrixDealId": "10482",
+      "clientName": "Алексей К.",
+      "clientPhone": "+7 (921) 555-01-42",
+      "clientTg": "@alex_spb",
+      "clientChatId": "",
+      "vehicleType": "auto",
+      "title": "BMW M4 Competition",
+      "year": "2022",
+      "template": "korea",
+      "countryFrom": "Южная Корея",
+      "cityTo": "Санкт-Петербург",
+      "routeLabel": "Южная Корея → Владивосток → Санкт-Петербург",
+      "routePoints": [
+        "Пусан (Корея)",
+        "Владивосток · Таможня",
+        "Санкт-Петербург"
+      ],
+      "specs": {
+        "power": "510 л.с.",
+        "engine": "3.0 бензин",
+        "mileage": "18 400 км",
+        "drive": "Полный xDrive",
+        "vin": "WBS31AZ090CK84219",
+        "color": "Skyscraper Grey"
+      },
+      "eta": "18 января",
+      "yandexDiskUrl": "",
+      "coverUrl": "/assets/demo-bmw-m4.webp",
+      "managerNote": "Таможня пройдена без задержек. Документы и свежие фото из порта уже в папке ниже.",
+      "stages": [
+        {
+          "id": "st_1",
+          "title": "Подбор и выкуп в Южной Корее",
+          "date": "04 дек",
+          "note": "Авто выкуплено у официального дилера в Сеуле, задаток проведён.",
+          "status": "done"
+        },
+        {
+          "id": "st_2",
+          "title": "Осмотр и фотоотчёт перед отправкой",
+          "date": "06 дек",
+          "note": "Проверен толщиномером и дилерским сканером — родной окрас, замечаний нет.",
+          "status": "done"
+        },
+        {
+          "id": "st_3",
+          "title": "Отправка в порт Пусан",
+          "date": "09 дек",
+          "note": "",
+          "status": "done"
+        },
+        {
+          "id": "st_4",
+          "title": "Морской фрахт до Владивостока",
+          "date": "16 дек",
+          "note": "Судно прибыло в порт Владивосток, коносамент загружен на Диск.",
+          "status": "done"
+        },
+        {
+          "id": "st_5",
+          "title": "Таможенное оформление, СБКТС и ЭПТС",
+          "date": "в работе",
+          "note": "Подана таможенная декларация, ожидаем выпуск действующего ЭПТС в течение 2–3 рабочих дней.",
+          "status": "active"
+        },
+        {
+          "id": "st_6",
+          "title": "Автовоз до города выдачи",
+          "date": "~29 дек",
+          "note": "",
+          "status": "pending"
+        },
+        {
+          "id": "st_7",
+          "title": "Финальная проверка и выдача клиенту",
+          "date": "~18 янв",
+          "note": "",
+          "status": "pending"
+        }
+      ],
+      "demoFiles": {
+        "photos": [
+          {
+            "name": "Осмотр кузова — общий вид.jpg",
+            "folder": "Осмотр в Корее",
+            "size": 2410000,
+            "url": "/assets/demo-bmw-m4.webp"
+          },
+          {
+            "name": "Фото в боксе при проверке.jpg",
+            "folder": "Осмотр в Корее",
+            "size": 3120000,
+            "url": "/assets/demo-bmw-m5.webp"
+          },
+          {
+            "name": "Передняя часть и оптика.jpg",
+            "folder": "Порт Пусан",
+            "size": 1980000,
+            "url": "/assets/demo-bmw-m4.webp"
+          }
+        ],
+        "docs": [
+          {
+            "name": "Инвойс и договор выкупа CB-4821.pdf",
+            "folder": "Документы",
+            "size": 1420000,
+            "ext": "PDF",
+            "summary": "Договор поставки и инвойс дилера в Сеуле. Статус: оплачено 100%."
+          },
+          {
+            "name": "Коносамент (Bill of Lading).pdf",
+            "folder": "Документы",
+            "size": 890000,
+            "ext": "PDF",
+            "summary": "Морской фрахт Пусан → Владивосток. Судно прибыло 16 декабря."
+          },
+          {
+            "name": "Таможенная декларация и ЭПТС.pdf",
+            "folder": "Таможня и ЭПТС",
+            "size": 2150000,
+            "ext": "PDF",
+            "summary": "ТПО, списание утилизационного сбора и СБКТС по VIN WBS31AZ090CK84219."
+          }
+        ]
+      },
+      "views": 15,
+      "lastViewedAt": "2026-12-25T09:21:09.376Z",
+      "createdAt": "2026-12-25T08:32:04.936Z",
+      "updatedAt": "2026-12-25T09:29:08.340Z"
+    },
+    {
+      "code": "CB-4819",
+      "bitrixDealId": "10479",
+      "clientName": "Дмитрий В.",
+      "clientPhone": "+7 (916) 440-19-80",
+      "clientTg": "@dmitry_msk",
+      "clientChatId": "",
+      "vehicleType": "auto",
+      "title": "BMW M5 Competition F90",
+      "year": "2021",
+      "template": "europe",
+      "countryFrom": "Германия",
+      "cityTo": "Москва",
+      "routeLabel": "Германия → Минск → Москва",
+      "routePoints": [
+        "Мюнхен",
+        "Таможня / ЭПТС",
+        "Москва"
+      ],
+      "specs": {
+        "power": "625 л.с.",
+        "engine": "4.4 V8 бензин",
+        "mileage": "24 100 км",
+        "drive": "Полный M xDrive",
+        "vin": "WBSJF01050G982114",
+        "color": "Black Sapphire"
+      },
+      "eta": "28 декабря",
+      "yandexDiskUrl": "",
+      "coverUrl": "/assets/demo-bmw-m5.webp",
+      "managerNote": "Оформляем ЭПТС, завтра согласуем удобное время выдачи в Москве.",
+      "stages": [
+        {
+          "id": "st_1",
+          "title": "Осмотр и выкуп в Европе / ОАЭ",
+          "date": "01 дек",
+          "note": "",
+          "status": "done"
+        },
+        {
+          "id": "st_2",
+          "title": "Экспортные документы и логистика",
+          "date": "08 дек",
+          "note": "",
+          "status": "done"
+        },
+        {
+          "id": "st_3",
+          "title": "Прибытие и таможенная очистка",
+          "date": "17 дек",
+          "note": "",
+          "status": "done"
+        },
+        {
+          "id": "st_4",
+          "title": "Оформление СБКТС и ЭПТС",
+          "date": "в работе",
+          "note": "Лаборатория пройдена, ЭПТС переходит в статус «Действующий» завтра.",
+          "status": "active"
+        },
+        {
+          "id": "st_5",
+          "title": "Доставка и выдача клиенту",
+          "date": "~28 дек",
+          "note": "",
+          "status": "pending"
+        }
+      ],
+      "demoFiles": {
+        "photos": [
+          {
+            "name": "Приёмка в Германии.jpg",
+            "folder": "Осмотр",
+            "size": 2850000,
+            "url": "/assets/demo-bmw-m5.webp"
+          }
+        ],
+        "docs": [
+          {
+            "name": "Экспортная декларация EX-1.pdf",
+            "folder": "Документы",
+            "size": 1120000,
+            "ext": "PDF",
+            "summary": "Экспортное оформление на территории ЕС, проверка НДС."
+          },
+          {
+            "name": "СБКТС протокол.pdf",
+            "folder": "Таможня и ЭПТС",
+            "size": 960000,
+            "ext": "PDF",
+            "summary": "Свидетельство о безопасности конструкции транспортного средства."
+          }
+        ]
+      },
+      "views": 9,
+      "lastViewedAt": "2026-12-25T07:44:04.937Z",
+      "createdAt": "2026-12-25T08:32:04.936Z",
+      "updatedAt": "2026-12-25T08:32:04.936Z"
+    },
+    {
+      "code": "CB-4814",
+      "bitrixDealId": "10461",
+      "clientName": "Максим С.",
+      "clientPhone": "+7 (914) 310-77-11",
+      "clientTg": "@max_moto",
+      "clientChatId": "",
+      "vehicleType": "moto",
+      "title": "Kawasaki Ninja ZX-6R",
+      "year": "2023",
+      "template": "japan",
+      "countryFrom": "Япония",
+      "cityTo": "Владивосток",
+      "routeLabel": "Аукцион BDS Япония → Владивосток",
+      "routePoints": [
+        "Аукцион BDS",
+        "Порт Тояма",
+        "Владивосток"
+      ],
+      "specs": {
+        "power": "130 л.с.",
+        "engine": "636 см³",
+        "mileage": "4 200 км",
+        "drive": "Цепь",
+        "vin": "ZX636G-019482",
+        "color": "Metallic Matte Black"
+      },
+      "eta": "Готов к выдаче",
+      "yandexDiskUrl": "",
+      "coverUrl": "/assets/demo-bmw-m5.webp",
+      "managerNote": "Полный пакет документов (ЭПТС, ГТД, аукционный лист) готов к передаче.",
+      "stages": [
+        {
+          "id": "st_1",
+          "title": "Выкуп на аукционе в Японии",
+          "date": "18 ноя",
+          "note": "",
+          "status": "done"
+        },
+        {
+          "id": "st_2",
+          "title": "Доставка на стоянку порта и фотоопись",
+          "date": "24 ноя",
+          "note": "",
+          "status": "done"
+        },
+        {
+          "id": "st_3",
+          "title": "Фрахт до Владивостока",
+          "date": "03 дек",
+          "note": "",
+          "status": "done"
+        },
+        {
+          "id": "st_4",
+          "title": "Таможня, лаборатория СБКТС и ЭПТС",
+          "date": "12 дек",
+          "note": "",
+          "status": "done"
+        },
+        {
+          "id": "st_5",
+          "title": "Отправка автовозом / ТК по РФ",
+          "date": "21 дек",
+          "note": "",
+          "status": "done"
+        },
+        {
+          "id": "st_6",
+          "title": "Выдача клиенту",
+          "date": "готов",
+          "note": "Мотоцикл прошёл финальный осмотр и ждёт выдачу в офисе CarBlank.",
+          "status": "active"
+        }
+      ],
+      "demoFiles": {
+        "photos": [
+          {
+            "name": "Аукционное фото BDS.jpg",
+            "folder": "Япония",
+            "size": 1320000,
+            "url": "/assets/demo-bmw-m5.webp"
+          }
+        ],
+        "docs": [
+          {
+            "name": "Аукционный лист BDS (оценка 5).pdf",
+            "folder": "Документы",
+            "size": 740000,
+            "ext": "PDF",
+            "summary": "Оригинал аукционного листа BDS, общая оценка 5, пробег подтверждён."
+          },
+          {
+            "name": "Выписка ЭПТС.pdf",
+            "folder": "Документы",
+            "size": 520000,
+            "ext": "PDF",
+            "summary": "Действующий электронный ПТС, готов к постановке на учёт в ГИБДД."
+          }
+        ]
+      },
+      "views": 21,
+      "lastViewedAt": "2026-12-25T06:32:04.937Z",
+      "createdAt": "2026-12-25T08:32:04.936Z",
+      "updatedAt": "2026-12-25T08:32:04.936Z"
+    }
+  ],
+  "webhookLogs": [],
+  "notifyLogs": []
+}

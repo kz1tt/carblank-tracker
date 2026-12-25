@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d12" />
+  <title>CarBlank — Трекер доставки автомобиля</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d12'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23ff620a' font-family='sans-serif' font-weight='800' font-size='26'%3ECB%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand-link" id="brandSiteLink" href="https://car-blank.ru/" target="_blank" rel="noopener">
+        <span class="logo-plate">
+          <img src="/assets/carblank-logo.webp" alt="CarBlank" />
+        </span>
+        <span class="brand-meta">
+          <span class="brand-title">CarBlank · Трекер</span>
+          <span class="brand-sub">Персональный Автомобильный Сервис</span>
+        </span>
+      </a>
+
+      <div class="topbar-right">
+        <button class="btn btn-soft btn-sm" type="button" id="openPassBtn">Паспорт авто</button>
+        <span class="code-badge" id="headerCode">#CB-...</span>
+        <a class="btn btn-ghost btn-sm" id="adminHeaderLink" href="/admin">Панель менеджера</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="tracker-main">
+    <div class="wrap">
+      <div id="loadingBox" class="card card-pad" style="text-align:center;color:var(--dim);">
+        Загружаем данные автомобиля и папку Яндекс.Диска…
+      </div>
+
+      <div id="notFoundBox" class="card card-pad" hidden style="text-align:center;">
+        <h2 style="margin-bottom:8px;">Трекер не найден</h2>
+        <p style="color:var(--dim);font-size:13.5px;margin-bottom:16px;">Проверьте ссылку или откройте панель менеджера, чтобы создать новый заказ.</p>
+        <a class="btn btn-primary" href="/admin">Открыть панель менеджера</a>
+      </div>
+
+      <div id="trackerContent" class="tracker-grid" hidden>
+        <!-- LEFT COLUMN: VEHICLE HERO + YANDEX.DISK PHOTOS & DOCS -->
+        <div>
+          <section class="card spotlight-card hero-card anim-in anim-d1">
+            <div class="hero-media">
+              <img id="carCover" src="/assets/demo-bmw-m4.webp" alt="Автомобиль клиента" />
+              <div class="hero-media-scrim"></div>
+              <div class="hero-badges">
+                <span class="pill pill-dark" id="routeBadge">Южная Корея → Санкт-Петербург</span>
+                <span class="pill pill-accent" id="stageCounterBadge">
+                  <span class="live-dot"></span>
+                  <span>Этап 4 из 7</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="hero-info">
+              <div class="car-head">
+                <div>
+                  <h1 class="car-title" id="carTitle">BMW M4 Competition</h1>
+                  <div class="car-subtitle">
+                    <span id="carYearColor">2022 · Skyscraper Grey</span>
+                    <button type="button" class="vin-chip" id="vinBtn" title="Нажмите, чтобы скопировать VIN">VIN: ...</button>
+                  </div>
+                </div>
+                <div class="eta-ring-wrap">
+                  <div class="ring-box" aria-hidden="true">
+                    <svg class="ring-svg" viewBox="0 0 48 48">
+                      <circle class="ring-bg" cx="24" cy="24" r="20"></circle>
+                      <circle class="ring-fg" id="ringFg" cx="24" cy="24" r="20" stroke-dasharray="125.66" stroke-dashoffset="125.66"></circle>
+                    </svg>
+                    <span class="ring-num" id="ringNum">0%</span>
+                  </div>
+                  <div class="eta-text-col">
+                    <div class="eta-lbl">Ориентир выдачи</div>
+                    <div class="eta-val" id="carEta">18 января</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="specs-grid" id="specsGrid"></div>
+
+              <div class="progress-block">
+                <div class="progress-head">
+                  <span class="progress-stage-now" id="activeStageTitle">Таможенное оформление</span>
+                  <span class="progress-pct" id="progressPct">62%</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="progressFill" style="width: 62%;"></div>
+                </div>
+                <div class="route-corridor" id="routeCorridor">
+                  <div class="rc-rail">
+                    <div class="rc-track"></div>
+                    <div class="rc-done" id="rcDone" style="width: 62%;"></div>
+                    <div class="rc-dots">
+                      <span class="rc-stop is-passed" id="rcStop0"></span>
+                      <span class="rc-stop is-passed" id="rcStop1"></span>
+                      <span class="rc-stop" id="rcStop2"></span>
+                    </div>
+                    <div class="rc-pin" id="rcPin" style="left: 62%;"></div>
+                  </div>
+                  <div class="rc-labels" id="rcLabels">
+                    <span>Пусан</span>
+                    <span>Владивосток</span>
+                    <span>СПб</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="manager-note" id="managerNoteBox" hidden>
+                <div class="manager-note-icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <div>
+                  <div class="manager-note-lbl">Комментарий менеджера CarBlank</div>
+                  <div id="managerNoteText"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- YANDEX.DISK PHOTOS & DOCUMENTS -->
+          <section class="card spotlight-card card-pad anim-in anim-d2">
+            <div class="files-card-head">
+              <div>
+                <h2 class="sec-h2">Фотоотчёт и документы по авто</h2>
+                <p class="sec-sub" id="filesSubtitle">Все материалы по вашему автомобилю в одном месте</p>
+              </div>
+              <div class="yd-controls">
+                <span class="yd-source-badge" id="ydSourceBadge">Яндекс.Диск</span>
+                <button class="btn btn-ghost btn-xs" type="button" id="refreshYdBtn">Обновить</button>
+              </div>
+            </div>
+
+            <div class="err-banner" id="ydErrorBox" hidden></div>
+            <div class="folder-tabs" id="folderTabs" hidden></div>
+
+            <div id="photosWrap">
+              <div class="media-subhead" id="photosHeading">Фотографии</div>
+              <div class="photo-grid" id="photoGrid"></div>
+            </div>
+
+            <div id="videosWrap" hidden>
+              <div class="media-subhead">Видеоосмотры</div>
+              <div class="doc-list" id="videoList"></div>
+            </div>
+
+            <div id="docsWrap">
+              <div class="media-subhead" id="docsHeading">Документы</div>
+              <div class="doc-list" id="docList"></div>
+            </div>
+
+            <div id="ydDirectWrap" hidden style="margin-top:16px;">
+              <a class="btn btn-ghost btn-full btn-sm" id="ydDirectLink" href="#" target="_blank" rel="noopener">
+                Открыть оригинальную папку на Яндекс.Диске
+              </a>
+            </div>
+          </section>
+        </div>
+
+        <!-- RIGHT COLUMN: TIMELINE + MANAGER CONTACT -->
+        <aside class="side-stack">
+          <section class="card spotlight-card card-pad anim-in anim-d2">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div>
+                <h2 class="sec-h2">Этапы доставки</h2>
+                <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Нажмите на любой этап для просмотра</div>
+              </div>
+              <span style="font-family:var(--mono);font-size:11px;color:var(--muted);" id="updatedLabel">Обновлено сегодня</span>
+            </div>
+            <div class="timeline-list" id="timelineList"></div>
+          </section>
+
+          <section class="card spotlight-card card-pad anim-in anim-d3">
+            <h2 class="sec-h2">Вопросы по автомобилю?</h2>
+            <p class="sec-sub" style="margin-top:4px;">Менеджер CarBlank на связи по вашему заказу <strong id="contactCode" style="color:#fff;">#CB-4821</strong>.</p>
+            <div class="contact-actions">
+              <a class="btn btn-primary btn-sm" id="tgContactBtn" href="https://t.me/CarBlank_SPB" target="_blank" rel="noopener">Telegram</a>
+              <a class="btn btn-ghost btn-sm" id="waContactBtn" href="https://wa.me/79816880958" target="_blank" rel="noopener">WhatsApp</a>
+            </div>
+            <a class="contact-phone-link" id="phoneContactBtn" href="tel:+79816880958">+7 (981) 688-09-58</a>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- FULLSCREEN LIGHTBOX -->
+  <div class="lightbox" id="lightbox" hidden aria-hidden="true">
+    <div class="lb-top">
+      <div style="display:flex;align-items:center;min-width:0;">
+        <span class="lb-title" id="lbTitle">Фото</span>
+        <span class="lb-counter" id="lbCounter">1 / 1</span>
+      </div>
+      <button class="btn btn-ghost btn-xs" type="button" id="lbCloseBtn">Закрыть</button>
+    </div>
+    <div class="lb-stage">
+      <button class="lb-nav lb-prev" type="button" id="lbPrevBtn" aria-label="Предыдущее">‹</button>
+      <img id="lbImg" src="" alt="" />
+      <button class="lb-nav lb-next" type="button" id="lbNextBtn" aria-label="Следующее">›</button>
+    </div>
+    <div class="lb-foot" style="flex-direction:column;gap:10px;">
+      <div class="lb-strip" id="lbStrip"></div>
+      <a class="btn btn-primary btn-sm" id="lbDownloadBtn" href="#" target="_blank" rel="noopener">Открыть / скачать оригинал</a>
+    </div>
+  </div>
+
+  <!-- APPLE-WALLET STYLE DIGITAL DELIVERY PASS MODAL -->
+  <div class="modal-bg" id="passModal" hidden aria-hidden="true">
+    <div class="pass-modal-box" role="dialog" aria-modal="true" aria-label="Цифровой паспорт доставки">
+      <div class="pass-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="logo-plate" style="height:34px;padding:4px 8px;">
+            <img src="/assets/carblank-logo.webp" alt="CarBlank" style="height:22px;" />
+          </span>
+          <div>
+            <div style="font-size:13px;font-weight:800;color:#fff;">DIGITAL DELIVERY PASS</div>
+            <div style="font-size:11px;color:var(--dim);" id="passCodeSub">#CB-4821</div>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-xs" type="button" id="closePassBtn">Закрыть</button>
+      </div>
+
+      <div style="font-size:21px;font-weight:800;color:#fff;" id="passCarTitle">BMW M4 Competition</div>
+      <div style="font-size:12.5px;color:#ff9c5e;font-weight:600;margin-top:4px;" id="passStageNow">Этап 5 из 7 · Таможня</div>
+
+      <div class="pass-grid">
+        <div class="pass-cell"><div class="spec-k">Маршрут</div><div class="spec-v" id="passRoute" style="font-size:12px;">Корея → СПб</div></div>
+        <div class="pass-cell"><div class="spec-k">Ориентир выдачи</div><div class="spec-v" id="passEta" style="font-size:12px;">18 января</div></div>
+        <div class="pass-cell"><div class="spec-k">VIN / Кузов</div><div class="spec-v" id="passVin" style="font-family:var(--mono);font-size:11.5px;">—</div></div>
+        <div class="pass-cell"><div class="spec-k">Мощность</div><div class="spec-v" id="passPower" style="font-size:12px;">—</div></div>
+      </div>
+
+      <div class="pass-qr-wrap">
+        <div class="pass-qr-box" id="passQrBox"></div>
+        <div>
+          <div style="font-size:12.5px;font-weight:700;color:#fff;margin-bottom:3px;">Быстрое открытие с телефона</div>
+          <div style="font-size:11.5px;color:var(--dim);line-height:1.4;">Отсканируйте QR или отправьте ссылку — статус обновляется в реальном времени.</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn btn-primary btn-sm" type="button" id="passCopyLinkBtn">Скопировать ссылку</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="passShareBtn">Поделиться</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/tracker.js"></script>
+</body>
+</html>

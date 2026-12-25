@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: carblank-tracker
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: REQUIRE_ADMIN_PIN
+        value: "0"

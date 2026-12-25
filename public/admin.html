@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d12" />
+  <title>CarBlank — Панель управления трекером</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d12'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23ff620a' font-family='sans-serif' font-weight='800' font-size='26'%3ECB%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand-link" href="/admin">
+        <span class="logo-plate">
+          <img src="/assets/carblank-logo.webp" alt="CarBlank" />
+        </span>
+        <span class="brand-meta">
+          <span class="brand-title">CarBlank · Панель трекера</span>
+          <span class="brand-sub">Управление доставками · Битрикс24 · Яндекс.Диск</span>
+        </span>
+      </a>
+
+      <div class="topbar-right">
+        <a class="btn btn-ghost btn-sm" id="openDemoTrackerBtn" href="/t/CB-4821?preview=1">Вид клиента</a>
+        <button class="btn btn-primary btn-sm" type="button" id="newOrderBtn">+ Новый трекер</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div class="wrap">
+      <!-- PIN GATE (shown only when requireAdminPin is enabled) -->
+      <div id="pinGate" class="card card-pad pin-gate" hidden>
+        <h2 style="margin-bottom:8px;">Вход в панель CarBlank</h2>
+        <p style="font-size:13px;color:var(--dim);margin-bottom:16px;">Введите PIN-код администратора</p>
+        <form id="pinLoginForm" style="display:flex;flex-direction:column;gap:10px;">
+          <input type="password" id="pinInput" placeholder="PIN-код" style="height:44px;text-align:center;font-family:var(--mono);font-size:18px;letter-spacing:0.2em;background:#0c0f16;border:1px solid var(--border-hi);border-radius:9px;color:#fff;" required />
+          <button class="btn btn-primary btn-full" type="submit">Войти</button>
+          <div id="pinErr" style="font-size:12px;color:#fca5a5;" hidden>Неверный PIN-код</div>
+        </form>
+      </div>
+
+      <div id="adminWorkspace">
+      <!-- KPI STRIP -->
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <!-- TABS -->
+      <div class="admin-tabs" role="tablist">
+        <button class="admin-tab is-active" type="button" data-tab="orders">Авто и мото в доставке</button>
+        <button class="admin-tab" type="button" data-tab="bitrix">Связка с Битрикс24</button>
+        <button class="admin-tab" type="button" data-tab="settings">Контакты и бренд</button>
+      </div>
+
+      <!-- TAB 1: ORDERS -->
+      <section id="tabOrders">
+        <div class="admin-head-row">
+          <div>
+            <h1 style="font-size:20px;font-weight:800;">Активные трекеры клиентов</h1>
+            <p style="font-size:12.5px;color:var(--dim);margin-top:2px;">Вставьте ссылку на папку Яндекс.Диска в любой заказ — фото и PDF сразу появятся у клиента.</p>
+          </div>
+        </div>
+        <div class="order-cards" id="ordersList"></div>
+      </section>
+
+      <!-- TAB 2: BITRIX24 WEBHOOK -->
+      <section id="tabBitrix" hidden>
+        <div class="card card-pad" style="margin-bottom:18px;">
+          <h2 class="sec-h2" style="margin-bottom:6px;">Автообновление статусов из Битрикс24</h2>
+          <p class="sec-sub" style="margin-bottom:14px;">
+            При переходе сделки на новую стадию робот Битрикс24 отправляет POST-запрос на этот адрес — и этап доставки у клиента меняется сам, без ручного дублирования.
+          </p>
+
+          <div class="f-field" style="margin-bottom:14px;">
+            <label>URL вебхука для робота Битрикс24</label>
+            <div class="yd-check-row">
+              <input type="text" id="webhookUrlField" readonly />
+              <button class="btn btn-primary btn-sm" type="button" id="copyWebhookBtn">Копировать</button>
+            </div>
+          </div>
+
+          <div class="f-field" style="margin-bottom:16px;">
+            <label>Пример тела запроса (JSON или параметры POST-робота Битрикс24)</label>
+            <div class="code-block">{
+  "bitrix_deal_id": "{{ID}}",
+  "stage_id": "{{STAGE_ID}}",
+  "title": "{{TITLE}}",
+  "yandex_disk_url": "{{UF_CRM_YANDEX_DISK}}",
+  "eta": "{{UF_CRM_ETA}}"
+}</div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--border);">
+            <select id="testOrderSelect" style="height:36px;background:#0c0f16;border:1px solid var(--border-hi);border-radius:8px;padding:0 10px;font-size:12.5px;"></select>
+            <select id="testStageSelect" style="height:36px;background:#0c0f16;border:1px solid var(--border-hi);border-radius:8px;padding:0 10px;font-size:12.5px;">
+              <option value="EXECUTING">Битрикс: EXECUTING (Фрахт)</option>
+              <option value="FINAL_INVOICE">Битрикс: FINAL_INVOICE (Таможня / ЭПТС)</option>
+              <option value="UC_AUTOVOZ">Битрикс: UC_AUTOVOZ (Автовоз)</option>
+              <option value="WON">Битрикс: WON (Выдача)</option>
+            </select>
+            <button class="btn btn-soft btn-sm" type="button" id="runBitrixTestBtn">Проверить вебхук сейчас</button>
+          </div>
+        </div>
+
+        <div class="card card-pad" style="margin-bottom:18px;">
+          <h2 class="sec-h2" style="margin-bottom:6px;">Telegram-уведомления клиенту при смене этапа</h2>
+          <p class="sec-sub" style="margin-bottom:14px;">
+            Когда статус обновляется (вручную или автоматически из Битрикс24), бот сам присылает клиенту сообщение в Telegram с кнопкой на трекер.
+          </p>
+          <div class="tg-preview-card">
+            <strong>🚗 Обновление статуса CarBlank</strong><br />
+            BMW M4 Competition (2022) · Заказ <code>#CB-4821</code><br /><br />
+            📍 <strong>Текущий этап:</strong> Таможенное оформление, СБКТС и ЭПТС<br />
+            📅 <strong>Ориентир выдачи:</strong> 18 января<br />
+            Фото и документы по авто доступны в вашем личном трекере.
+            <div class="tg-preview-btn">Открыть трекер и документы</div>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <h2 class="sec-h2" style="margin-bottom:10px;">Журнал входящих сигналов Битрикс24</h2>
+          <div id="webhookLogsBox" class="doc-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SETTINGS -->
+      <section id="tabSettings" hidden>
+        <div class="card card-pad" style="max-width:680px;">
+          <h2 class="sec-h2" style="margin-bottom:14px;">Контакты, Telegram-бот и защита админки</h2>
+          <form id="settingsForm" class="form-grid">
+            <div class="f-field">
+              <label>Телефон (отображаемый)</label>
+              <input type="text" id="setPhone" />
+            </div>
+            <div class="f-field">
+              <label>Телефон для tel: ссылки</label>
+              <input type="text" id="setPhoneRaw" />
+            </div>
+            <div class="f-field">
+              <label>Ссылка на Telegram</label>
+              <input type="text" id="setTg" />
+            </div>
+            <div class="f-field">
+              <label>Ссылка на WhatsApp</label>
+              <input type="text" id="setWa" />
+            </div>
+            <div class="f-field">
+              <label>Основной сайт компании</label>
+              <input type="text" id="setSite" />
+            </div>
+            <div class="f-field">
+              <label>Боевой домен трекера (для ссылок в боте)</label>
+              <input type="text" id="setPublicBase" placeholder="https://track.car-blank.ru" />
+            </div>
+            <div class="f-field">
+              <label>Telegram Bot Token (от @BotFather, опционально)</label>
+              <input type="text" id="setTgToken" placeholder="123456:ABC-DEF..." />
+            </div>
+            <div class="f-field">
+              <label>PIN-код админки (минимум 4 символа)</label>
+              <input type="text" id="setAdminPin" placeholder="2026" />
+            </div>
+            <div class="f-span-2 toggle-row">
+              <div>
+                <div style="font-size:13px;font-weight:600;">Скрыть кнопку «Панель менеджера» у клиентов</div>
+                <div style="font-size:11.5px;color:var(--dim);">Включайте на боевом сервере — клиенты будут видеть только свой автомобиль</div>
+              </div>
+              <input type="checkbox" id="setHideAdmin" />
+            </div>
+            <div class="f-span-2 toggle-row">
+              <div>
+                <div style="font-size:13px;font-weight:600;">Включить вход в /admin по PIN-коду</div>
+                <div style="font-size:11.5px;color:var(--dim);">Защищает панель менеджера от посторонних</div>
+              </div>
+              <input type="checkbox" id="setRequirePin" />
+            </div>
+            <div class="f-span-2">
+              <button class="btn btn-primary" type="submit">Сохранить настройки</button>
+            </div>
+          </form>
+        </div>
+      </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- CREATE / EDIT ORDER MODAL -->
+  <div class="modal-bg" id="orderModal" hidden aria-hidden="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="modalTitle">Новый клиентский трекер</h2>
+        <button class="btn btn-ghost btn-xs" type="button" id="closeModalBtn">Закрыть</button>
+      </div>
+
+      <form id="orderForm">
+        <div class="form-grid" style="margin-bottom:14px;">
+          <div class="f-field">
+            <label>Марка и модель авто / мото *</label>
+            <input type="text" id="fTitle" placeholder="Например, BMW X5 xDrive40i" required />
+          </div>
+          <div class="f-field">
+            <label>Код трекера (ссылка /t/...)</label>
+            <input type="text" id="fCode" placeholder="Авто (CB-xxxx)" />
+          </div>
+          <div class="f-field">
+            <label>Шаблон этапов доставки</label>
+            <select id="fTemplate">
+              <option value="korea">Импорт из Южной Кореи (7 этапов)</option>
+              <option value="japan">Импорт из Японии — Авто / Мото (6 этапов)</option>
+              <option value="china">Импорт из Китая (6 этапов)</option>
+              <option value="europe">Импорт из Европы / ОАЭ (5 этапов)</option>
+              <option value="rf">Автоподбор по РФ (4 этапа)</option>
+            </select>
+          </div>
+          <div class="f-field">
+            <label>ID сделки в Битрикс24 (опционально)</label>
+            <input type="text" id="fBitrixId" placeholder="Например, 10482" />
+          </div>
+          <div class="f-field">
+            <label>Имя клиента</label>
+            <input type="text" id="fClientName" placeholder="Алексей К." />
+          </div>
+          <div class="f-field">
+            <label>Телефон / Telegram клиента</label>
+            <input type="text" id="fClientContact" placeholder="+7 999 000-00-00" />
+          </div>
+          <div class="f-field">
+            <label>Маршрут доставки</label>
+            <input type="text" id="fRoute" placeholder="Южная Корея → Владивосток → СПб" />
+          </div>
+          <div class="f-field">
+            <label>Ориентир выдачи</label>
+            <input type="text" id="fEta" placeholder="18 января" />
+          </div>
+        </div>
+
+        <!-- Specs row -->
+        <div class="form-grid-3" style="margin-bottom:14px;">
+          <div class="f-field"><label>Год</label><input type="text" id="fYear" placeholder="2022" /></div>
+          <div class="f-field"><label>Мощность</label><input type="text" id="fPower" placeholder="340 л.с." /></div>
+          <div class="f-field"><label>Двигатель</label><input type="text" id="fEngine" placeholder="3.0 бензин" /></div>
+          <div class="f-field"><label>Пробег</label><input type="text" id="fMileage" placeholder="22 000 км" /></div>
+          <div class="f-field"><label>Привод</label><input type="text" id="fDrive" placeholder="Полный" /></div>
+          <div class="f-field"><label>VIN / Номер кузова</label><input type="text" id="fVin" placeholder="WBA..." /></div>
+        </div>
+
+        <!-- LIVE YANDEX.DISK URL + CHECKER -->
+        <div class="f-field" style="margin-bottom:14px;">
+          <label>Ссылка на публичную папку Яндекс.Диска (фото и PDF подтянутся автоматически)</label>
+          <div class="yd-check-row">
+            <input type="url" id="fYandexUrl" placeholder="https://disk.yandex.ru/d/..." />
+            <button class="btn btn-soft btn-sm" type="button" id="checkYdBtn">Проверить папку</button>
+          </div>
+          <div id="ydCheckResult" hidden></div>
+        </div>
+
+        <!-- Manager note -->
+        <div class="f-field" style="margin-bottom:14px;">
+          <label>Комментарий для клиента (показывается сверху в карточке)</label>
+          <textarea id="fNote" rows="2" placeholder="Например: Документы по таможне загружены в папку, автовоз выходит в понедельник."></textarea>
+        </div>
+
+        <!-- Interactive Stage Editor -->
+        <div class="f-field" style="margin-bottom:18px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <label>Этапы доставки (нажмите номер этапа, чтобы сделать его текущим)</label>
+            <button class="btn btn-ghost btn-xs" type="button" id="addStageBtn">+ Этап</button>
+          </div>
+          <div class="stages-editor" id="stagesEditor"></div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-danger btn-sm" type="button" id="deleteOrderBtn" hidden>Удалить трекер</button>
+          <div style="display:flex;gap:8px;margin-left:auto;">
+            <button class="btn btn-ghost btn-sm" type="button" id="cancelModalBtn">Отмена</button>
+            <button class="btn btn-primary btn-sm" type="submit" id="saveOrderBtn">Сохранить трекер</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/admin.js"></script>
+</body>
+</html>
