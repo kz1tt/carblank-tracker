@@ -140,25 +140,25 @@ function defaultDb() {
         clientTg: '@alex_spb',
         clientChatId: '',
         vehicleType: 'auto',
-        title: 'BMW M4 Competition',
-        year: '2022',
+        title: 'Kia Sorento Hybrid',
+        year: '2021',
         template: 'korea',
         countryFrom: 'Южная Корея',
         cityTo: 'Санкт-Петербург',
         routeLabel: 'Южная Корея → Владивосток → Санкт-Петербург',
         routePoints: ['Пусан (Корея)', 'Владивосток · Таможня', 'Санкт-Петербург'],
         specs: {
-          power: '510 л.с.',
-          engine: '3.0 бензин',
-          mileage: '18 400 км',
-          drive: 'Полный xDrive',
-          vin: 'WBS31AZ090CK84219',
-          color: 'Skyscraper Grey'
+          power: '230 л.с.',
+          engine: '1.6 гибрид',
+          mileage: 'По осмотру',
+          drive: 'Полный',
+          vin: '',
+          color: 'Серый металлик'
         },
         eta: '18 января',
-        yandexDiskUrl: '',
+        yandexDiskUrl: 'https://disk.yandex.ru/d/nGbpc1dvtn4NwA',
         coverUrl: '/assets/demo-bmw-m4.webp',
-        managerNote: 'Таможня пройдена без задержек. Документы и свежие фото из порта уже в папке ниже.',
+        managerNote: 'Осмотр на стоянке в Корее выполнен. Фотоотчёт и видеообзоры загружены в папку ниже.',
         stages: s1,
         demoFiles: {
           photos: [
@@ -670,7 +670,30 @@ const MIME_BY_EXT = {
   txt: 'text/plain; charset=utf-8'
 };
 
-// Stream file inline directly through our own domain (no redirect to downloader.disk.yandex.ru!)
+const ydiskHrefCache = new Map();
+const YDISK_HREF_TTL_MS = 4 * 60 * 1000;
+
+async function resolveYandexDownloadHref(publicKey, itemPath) {
+  const key = `${publicKey}::${itemPath}`;
+  const hit = ydiskHrefCache.get(key);
+  if (hit && Date.now() - hit.at < YDISK_HREF_TTL_MS) return hit.href;
+
+  const qs = new URLSearchParams({ public_key: publicKey });
+  if (itemPath) qs.set('path', itemPath);
+  const metaRes = await fetch(`https://cloud-api.yandex.net/v1/disk/public/resources/download?${qs.toString()}`, {
+    headers: { Accept: 'application/json', 'User-Agent': 'CarBlankTracker/1.0' }
+  });
+  const meta = await metaRes.json();
+  if (!metaRes.ok || !meta.href) {
+    const err = new Error(meta.message || 'Не удалось получить файл');
+    err.status = metaRes.status || 502;
+    throw err;
+  }
+  ydiskHrefCache.set(key, { at: Date.now(), href: meta.href });
+  return meta.href;
+}
+
+// Stream file inline directly through our own domain (supports HTTP Range 206 for iPhone video playback!)
 app.get('/api/ydisk/view', async (req, res) => {
   const publicKey = normalizeYandexUrl(String(req.query.public_key || ''));
   const itemPath = String(req.query.path || '');
@@ -679,39 +702,46 @@ app.get('/api/ydisk/view', async (req, res) => {
   if (!publicKey) return res.status(400).send('Invalid public_key');
 
   try {
-    const qs = new URLSearchParams({ public_key: publicKey });
-    if (itemPath) qs.set('path', itemPath);
-    const metaRes = await fetch(`https://cloud-api.yandex.net/v1/disk/public/resources/download?${qs.toString()}`, {
-      headers: { Accept: 'application/json', 'User-Agent': 'CarBlankTracker/1.0' }
-    });
-    const meta = await metaRes.json();
-    if (!metaRes.ok || !meta.href) return res.status(metaRes.status || 502).send(meta.message || 'Не удалось получить файл');
+    const href = await resolveYandexDownloadHref(publicKey, itemPath);
+    const upHeaders = { 'User-Agent': 'CarBlankTracker/1.0' };
+    if (req.headers.range && !forceDownload) upHeaders.Range = req.headers.range;
 
-    const fileRes = await fetch(meta.href, {
-      redirect: 'follow',
-      headers: { 'User-Agent': 'CarBlankTracker/1.0' }
-    });
-    if (!fileRes.ok) return res.status(fileRes.status).send('Ошибка загрузки файла');
+    let fileRes = await fetch(href, { redirect: 'follow', headers: upHeaders });
+    if (fileRes.status === 403 || fileRes.status === 410) {
+      ydiskHrefCache.delete(`${publicKey}::${itemPath}`);
+      const freshHref = await resolveYandexDownloadHref(publicKey, itemPath);
+      fileRes = await fetch(freshHref, { redirect: 'follow', headers: upHeaders });
+    }
+    if (!fileRes.ok && fileRes.status !== 206) {
+      return res.status(fileRes.status).send('Ошибка загрузки файла');
+    }
 
     const ext = getExt(fileName);
     const ctype = MIME_BY_EXT[ext] || fileRes.headers.get('content-type') || 'application/octet-stream';
     const disp = forceDownload ? 'attachment' : 'inline';
     const safeAscii = fileName.replace(/[^\x20-\x7E]/g, '_').replace(/["\\]/g, '') || 'file';
 
+    res.status(fileRes.status);
     res.set('Content-Type', ctype);
     res.set('Content-Disposition', `${disp}; filename="${safeAscii}"; filename*=UTF-8''${encodeURIComponent(fileName)}`);
+    res.set('Accept-Ranges', 'bytes');
     res.set('Cache-Control', 'private, max-age=600');
     const clen = fileRes.headers.get('content-length');
     if (clen) res.set('Content-Length', clen);
+    const crange = fileRes.headers.get('content-range');
+    if (crange) res.set('Content-Range', crange);
 
     if (fileRes.body) {
       const { Readable } = require('stream');
-      Readable.fromWeb(fileRes.body).pipe(res);
+      const nodeStream = Readable.fromWeb(fileRes.body);
+      req.on('close', () => nodeStream.destroy());
+      nodeStream.on('error', () => { if (!res.headersSent) res.status(502).end(); });
+      nodeStream.pipe(res);
     } else {
       res.send(Buffer.from(await fileRes.arrayBuffer()));
     }
   } catch (err) {
-    res.status(502).send('Ошибка открытия файла');
+    if (!res.headersSent) res.status(err.status || 502).send(err.message || 'Ошибка открытия файла');
   }
 });
 

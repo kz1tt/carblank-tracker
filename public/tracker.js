@@ -20,6 +20,8 @@
     data: null,
     activeFolder: 'ALL',
     visiblePhotos: [],
+    visibleVideos: [],
+    photosExpanded: false,
     lbIndex: 0,
     selectedStageIdx: null
   };
@@ -151,15 +153,19 @@
     const videos = (files.videos || []).filter(matchFolder);
     const docs = (files.docs || []).filter(matchFolder);
     state.visiblePhotos = photos;
+    state.visibleVideos = videos;
 
-    // Photos grid
+    // Photos grid (show clean 6-tile preview on load when many photos; lightbox always navigates all!)
     const photosWrap = document.getElementById('photosWrap');
     const photoGrid = document.getElementById('photoGrid');
     const photosHeading = document.getElementById('photosHeading');
+    const photosExpandBtn = document.getElementById('photosExpandBtn');
+    const PREVIEW_LIMIT = 6;
     if (photos.length) {
       photosWrap.hidden = false;
       photosHeading.textContent = `Фотографии (${photos.length})`;
-      photoGrid.innerHTML = photos.map((p, idx) => `
+      const shown = state.photosExpanded || photos.length <= PREVIEW_LIMIT ? photos : photos.slice(0, PREVIEW_LIMIT);
+      photoGrid.innerHTML = shown.map((p, idx) => `
         <button type="button" class="photo-tile" data-photo-idx="${idx}">
           <img src="${escapeHtml(p.previewUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" />
           <span class="photo-tile-cap">${escapeHtml(p.name)}</span>
@@ -168,27 +174,47 @@
       photoGrid.querySelectorAll('[data-photo-idx]').forEach((el) => {
         el.addEventListener('click', () => openLightbox(Number(el.dataset.photoIdx)));
       });
+      if (photos.length > PREVIEW_LIMIT) {
+        photosExpandBtn.hidden = false;
+        photosExpandBtn.textContent = state.photosExpanded
+          ? 'Свернуть галерею'
+          : `Показать все ${photos.length} фото`;
+        photosExpandBtn.onclick = () => {
+          state.photosExpanded = !state.photosExpanded;
+          renderFiles();
+        };
+      } else {
+        photosExpandBtn.hidden = true;
+      }
     } else {
       photosWrap.hidden = true;
     }
 
-    // Videos list
+    // Videos grid with real thumbnails + inline player
     const videosWrap = document.getElementById('videosWrap');
     const videoList = document.getElementById('videoList');
+    const videosHeading = document.getElementById('videosHeading');
     if (videos.length) {
       videosWrap.hidden = false;
-      videoList.innerHTML = videos.map((v) => `
-        <div class="doc-row">
-          <div class="doc-left">
-            <div class="doc-ext">MP4</div>
-            <div class="doc-info">
-              <div class="doc-name">${escapeHtml(v.name)}</div>
-              <div class="doc-meta">${escapeHtml(v.folder)}${v.size ? ' · ' + formatBytes(v.size) : ''}</div>
-            </div>
+      if (videosHeading) videosHeading.textContent = `Видеоосмотры (${videos.length})`;
+      videoList.innerHTML = videos.map((v, idx) => `
+        <button type="button" class="video-tile" data-video-idx="${idx}">
+          <div class="video-thumb">
+            ${v.previewUrl ? `<img src="${escapeHtml(v.previewUrl)}" alt="${escapeHtml(v.name)}" loading="lazy" />` : ''}
+            <span class="video-play-btn" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </span>
+            <span class="video-size-pill">${escapeHtml(v.ext || 'MP4')}${v.size ? ' · ' + formatBytes(v.size) : ''}</span>
           </div>
-          <a class="btn btn-soft btn-xs" href="${escapeHtml(v.downloadUrl)}" target="_blank" rel="noopener">Открыть</a>
-        </div>
+          <div class="video-tile-meta">
+            <div class="video-tile-name">${escapeHtml(v.name)}</div>
+            <div class="video-tile-sub">${escapeHtml(v.folder)} · Смотреть в трекере</div>
+          </div>
+        </button>
       `).join('');
+      videoList.querySelectorAll('[data-video-idx]').forEach((el) => {
+        el.addEventListener('click', () => openVideoModal(Number(el.dataset.videoIdx)));
+      });
     } else {
       videosWrap.hidden = true;
     }
@@ -409,12 +435,13 @@
     if (strip) {
       strip.innerHTML = state.visiblePhotos.map((p, i) => `
         <button type="button" class="lb-thumb ${i === state.lbIndex ? 'is-active' : ''}" data-lb-jump="${i}">
-          <img src="${escapeHtml(p.previewUrl)}" alt="" />
+          <img src="${escapeHtml(p.previewUrl)}" alt="" loading="lazy" />
         </button>
       `).join('');
       strip.querySelectorAll('[data-lb-jump]').forEach((b) => {
         b.addEventListener('click', () => openLightbox(Number(b.dataset.lbJump)));
       });
+      strip.querySelector('.lb-thumb.is-active')?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     }
 
     lightbox.hidden = false;
@@ -437,6 +464,39 @@
     const dx = e.changedTouches[0].clientX - touchStartX;
     if (Math.abs(dx) > 45) openLightbox(state.lbIndex + (dx < 0 ? 1 : -1));
   }, { passive: true });
+
+  // Inline Video Player Modal
+  const videoModal = document.getElementById('videoModal');
+  const videoPlayer = document.getElementById('videoPlayer');
+  const videoModalTitle = document.getElementById('videoModalTitle');
+  const videoModalDl = document.getElementById('videoModalDl');
+
+  function openVideoModal(idx) {
+    const v = state.visibleVideos[idx];
+    if (!v || !videoModal || !videoPlayer) return;
+    videoModalTitle.textContent = v.name || 'Видеоосмотр';
+    videoModalDl.href = v.downloadUrl || v.viewUrl;
+    if (v.previewUrl) videoPlayer.poster = v.previewUrl;
+    else videoPlayer.removeAttribute('poster');
+    videoPlayer.src = v.viewUrl || v.downloadUrl;
+    videoModal.hidden = false;
+    videoModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    videoPlayer.play().catch(() => {});
+  }
+
+  function closeVideoModal() {
+    if (!videoModal || !videoPlayer) return;
+    videoPlayer.pause();
+    videoPlayer.removeAttribute('src');
+    videoPlayer.load();
+    videoModal.hidden = true;
+    videoModal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('closeVideoBtn')?.addEventListener('click', closeVideoModal);
+  videoModal?.addEventListener('click', (e) => { if (e.target === videoModal) closeVideoModal(); });
 
   // Digital Delivery Pass modal wiring
   const passModal = document.getElementById('passModal');
@@ -475,6 +535,10 @@
     if (e.target === lightbox || e.target.classList.contains('lb-stage')) closeLightbox();
   });
   document.addEventListener('keydown', (e) => {
+    if (videoModal && !videoModal.hidden && e.key === 'Escape') {
+      closeVideoModal();
+      return;
+    }
     if (lightbox.hidden) return;
     if (e.key === 'Escape') closeLightbox();
     if (e.key === 'ArrowLeft') openLightbox(state.lbIndex - 1);

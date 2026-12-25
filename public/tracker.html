@@ -144,11 +144,12 @@
             <div id="photosWrap">
               <div class="media-subhead" id="photosHeading">Фотографии</div>
               <div class="photo-grid" id="photoGrid"></div>
+              <button class="btn btn-ghost btn-full btn-sm" type="button" id="photosExpandBtn" hidden style="margin-top:10px;"></button>
             </div>
 
             <div id="videosWrap" hidden>
-              <div class="media-subhead">Видеоосмотры</div>
-              <div class="doc-list" id="videoList"></div>
+              <div class="media-subhead" id="videosHeading">Видеоосмотры</div>
+              <div class="video-grid" id="videoList"></div>
             </div>
 
             <div id="docsWrap">
@@ -208,6 +209,22 @@
     <div class="lb-foot" style="flex-direction:column;gap:10px;">
       <div class="lb-strip" id="lbStrip"></div>
       <a class="btn btn-primary btn-sm" id="lbDownloadBtn" href="#" target="_blank" rel="noopener">Открыть / скачать оригинал</a>
+    </div>
+  </div>
+
+  <!-- INLINE VIDEO PLAYER MODAL -->
+  <div class="modal-bg" id="videoModal" hidden aria-hidden="true">
+    <div class="video-modal-box" role="dialog" aria-modal="true" aria-label="Просмотр видео">
+      <div class="video-modal-head">
+        <div class="video-modal-title" id="videoModalTitle">Видеоосмотр</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
+          <a class="btn btn-ghost btn-xs" id="videoModalDl" href="#">Скачать</a>
+          <button class="btn btn-ghost btn-xs" type="button" id="closeVideoBtn">Закрыть</button>
+        </div>
+      </div>
+      <div class="video-player-wrap">
+        <video id="videoPlayer" controls playsinline preload="metadata"></video>
+      </div>
     </div>
   </div>
 

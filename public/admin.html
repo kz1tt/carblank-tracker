@@ -105,21 +105,6 @@
           </div>
         </div>
 
-        <div class="card card-pad" style="margin-bottom:18px;">
-          <h2 class="sec-h2" style="margin-bottom:6px;">Telegram-уведомления клиенту при смене этапа</h2>
-          <p class="sec-sub" style="margin-bottom:14px;">
-            Когда статус обновляется (вручную или автоматически из Битрикс24), бот сам присылает клиенту сообщение в Telegram с кнопкой на трекер.
-          </p>
-          <div class="tg-preview-card">
-            <strong>🚗 Обновление статуса CarBlank</strong><br />
-            BMW M4 Competition (2022) · Заказ <code>#CB-4821</code><br /><br />
-            📍 <strong>Текущий этап:</strong> Таможенное оформление, СБКТС и ЭПТС<br />
-            📅 <strong>Ориентир выдачи:</strong> 18 января<br />
-            Фото и документы по авто доступны в вашем личном трекере.
-            <div class="tg-preview-btn">Открыть трекер и документы</div>
-          </div>
-        </div>
-
         <div class="card card-pad">
           <h2 class="sec-h2" style="margin-bottom:10px;">Журнал входящих сигналов Битрикс24</h2>
           <div id="webhookLogsBox" class="doc-list"></div>
@@ -129,7 +114,7 @@
       <!-- TAB 3: SETTINGS -->
       <section id="tabSettings" hidden>
         <div class="card card-pad" style="max-width:680px;">
-          <h2 class="sec-h2" style="margin-bottom:14px;">Контакты, Telegram-бот и защита админки</h2>
+          <h2 class="sec-h2" style="margin-bottom:14px;">Контакты и защита панели</h2>
           <form id="settingsForm" class="form-grid">
             <div class="f-field">
               <label>Телефон (отображаемый)</label>
@@ -152,14 +137,10 @@
               <input type="text" id="setSite" />
             </div>
             <div class="f-field">
-              <label>Боевой домен трекера (для ссылок в боте)</label>
+              <label>Боевой домен трекера</label>
               <input type="text" id="setPublicBase" placeholder="https://track.car-blank.ru" />
             </div>
-            <div class="f-field">
-              <label>Telegram Bot Token (от @BotFather, опционально)</label>
-              <input type="text" id="setTgToken" placeholder="123456:ABC-DEF..." />
-            </div>
-            <div class="f-field">
+            <div class="f-field f-span-2">
               <label>PIN-код админки (минимум 4 символа)</label>
               <input type="text" id="setAdminPin" placeholder="2026" />
             </div>

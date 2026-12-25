@@ -201,7 +201,6 @@
     document.getElementById('setWa').value = state.settings.managerWa || '';
     document.getElementById('setSite').value = state.settings.siteUrl || '';
     document.getElementById('setPublicBase').value = state.settings.publicBaseUrl || '';
-    document.getElementById('setTgToken').value = state.settings.tgBotToken || '';
     document.getElementById('setHideAdmin').checked = !!state.settings.hideAdminLinkOnClient;
     document.getElementById('setRequirePin').checked = !!state.settings.requireAdminPin;
   }
@@ -429,7 +428,6 @@
       managerWa: document.getElementById('setWa').value.trim(),
       siteUrl: document.getElementById('setSite').value.trim(),
       publicBaseUrl: document.getElementById('setPublicBase').value.trim(),
-      tgBotToken: document.getElementById('setTgToken').value.trim(),
       hideAdminLinkOnClient: document.getElementById('setHideAdmin').checked,
       requireAdminPin: document.getElementById('setRequirePin').checked
     };
